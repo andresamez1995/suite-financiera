@@ -19,6 +19,10 @@
 - **Cierre del período:** los primeros días de cada período te dice cuánto sobró (o cuánto salió del colchón) en el anterior.
 - «Te queda hoy» sale en rojo cuando es negativo.
 
+**Tu año en plata (v37):** resumen del año en historias, estilo Spotify, dentro de Gastos: cuánto gastaste y cuánto entró, tu categoría y subcategoría del año, el mes más caro, Debo/Necesito/Quiero, gastos hormiga, suscripciones, lo que te costó deber (intereses y abono a capital) y récords. La tarjeta aparece sola en el Resumen del 15 de noviembre al 31 de enero (en enero muestra el año que terminó); el resto del año se activa en «Personalizar el resumen». La última historia guarda o comparte una imagen 1080×1920; por defecto sin montos (solo porcentajes). Archivo nuevo: `gastos/anio.js`.
+
+**Corte por día de la semana (v36):** el corte también puede ser «el último / penúltimo / antepenúltimo <día de la semana> del mes» (por ejemplo, el penúltimo viernes), con la opción de si lo trabajado ese mismo día entra en ese mes o en el siguiente. Debajo se muestra qué días entran en la nómina del mes que estás viendo.
+
 **Día de corte de novedades (v35):** en Contrato, debajo de «Pagar recargos… mes vencido», puedes poner el día de corte de tu empresa. Con 20, la nómina de octubre trae lo del 21 de septiembre al 20 de octubre: el neto, la retención, la prima y las cesantías quedan con el devengado real de cada mes (probado contra el desprendible de octubre de CTG: 8.274.286 devengados, 128.000 de retención). «Comparar con mi desprendible» ya no sugiere el procedimiento 2 cuando te pagaron más: eso sube la retención por la base, no por el procedimiento.
 
 ## Novedades anteriores (auditoría de octubre de 2026)

@@ -10,6 +10,7 @@
 <script src="../suite-iconos.js"></script>
 <script src="../suite-ui.js"></script>
 <script src="../suite-nav.js"></script>
+<script src="anio.js"></script>
 <style>
 *{box-sizing:border-box;}
 .num{font-family:var(--font-display);}
@@ -309,7 +310,7 @@ details[open] > summary .sec-peek{display:none;}
 <script>
 const STORAGE_KEY = 'finanzas_app_v12';
 // Bloques del Resumen que se pueden quitar o agregar (el saldo y la alerta siempre se muestran)
-const BLOQUES_IDS = ['ritmo','colchon','tendencia','saldoMes','cupo','hormiga','ingresos','gastos','categorias','naturaleza'];
+const BLOQUES_IDS = ['anio','ritmo','colchon','tendencia','saldoMes','cupo','hormiga','ingresos','gastos','categorias','naturaleza'];
 const BLOQUES_DEF = ['ritmo','colchon','tendencia','cupo','hormiga','ingresos','gastos','categorias','naturaleza'];
 const syncActiva = () => { try{ return localStorage.getItem('suite_sync_on')==='1'; }catch(e){ return false; } };
 const APP_VERSION = 13;
@@ -995,9 +996,9 @@ function renderTrend(key){
 }
 
 /* ================= RESUMEN: bloques que se pueden quitar, agregar u ordenar (⚙ Ajustes → Personalizar el resumen) ================= */
-const BLOQUES_NOMBRE = {ritmo:'Ritmo de gasto del mes', colchon:'Tu colchón', hormiga:'Gastos hormiga', tendencia:'Tendencia de los últimos meses', saldoMes:'Cómo se movió tu saldo en el mes', cupo:'Uso del cupo de tus tarjetas',
+const BLOQUES_NOMBRE = {anio:'Tu año en plata', ritmo:'Ritmo de gasto del mes', colchon:'Tu colchón', hormiga:'Gastos hormiga', tendencia:'Tendencia de los últimos meses', saldoMes:'Cómo se movió tu saldo en el mes', cupo:'Uso del cupo de tus tarjetas',
   ingresos:'Principales fuentes de ingreso', gastos:'En qué se va más la plata', categorias:'Categorías principales', naturaleza:'Debo, necesito, quiero'};
-const BLOQUES_AYUDA = {ritmo:'Lo que llevas gastado, día a día, contra el mes anterior', colchon:'Cuántos meses te alcanza lo que tienes hoy', hormiga:'Gastos pequeños de «Quiero» que se repiten', tendencia:'Lo disponible y lo gastado de cada mes', saldoMes:'El total de tus cuentas día a día',
+const BLOQUES_AYUDA = {anio:'Tu año en historias, como el de Spotify (sale solo de mediados de noviembre a enero)', ritmo:'Lo que llevas gastado, día a día, contra el mes anterior', colchon:'Cuántos meses te alcanza lo que tienes hoy', hormiga:'Gastos pequeños de «Quiero» que se repiten', tendencia:'Lo disponible y lo gastado de cada mes', saldoMes:'El total de tus cuentas día a día',
   cupo:'Solo aparece si registraste tarjetas con cupo', ingresos:'De dónde vino la plata del mes', gastos:'Tus etiquetas con más gasto', categorias:'Gráfica de dona con el detalle por subcategoría', naturaleza:'Cuánto es obligatorio y cuánto es gusto'};
 function bloquesActivos(){ const b = STATE.opciones && STATE.opciones.bloques; return Array.isArray(b) ? b : BLOQUES_DEF; }
 const mesCorto = k => MESES[parseInt(k.slice(5,7),10)-1].toLowerCase();
@@ -1005,7 +1006,9 @@ function seccion(sec, titulo, peek, cuerpo, abierto){
   return `<details class="card sec" data-sec="${sec}" ${abierto?'open':''}><summary class="sec-sum"><h3 class="sec-titulo">${esc(titulo)}</h3>${peek?`<span class="sec-peek">${peek}</span>`:''}<span class="chev">${ic('chev-right',14)}</span></summary>${cuerpo}</details>`;
 }
 function bloquesResumen(key, gasto, ingresosMes, detailedNivel){
-  const html = bloquesActivos().map(id=>{
+  const anio = window.TuAnio && (TuAnio.enTemporada() || bloquesActivos().includes('anio')) ? TuAnio.tarjeta() : '';
+  const html = anio + bloquesActivos().map(id=>{
+    if(id==='anio') return '';
     if(id==='tendencia') return renderTrend(key);
     if(id==='ritmo') return renderRitmo(key);
     if(id==='saldoMes') return renderSaldoMes(key);
@@ -2392,6 +2395,7 @@ function bindViewEvents(){
   document.querySelectorAll('[data-action="export-csv"]').forEach(el=> el.onclick = exportCSV);
   document.querySelectorAll('[data-action="respaldo-global"]').forEach(el=> el.onclick = abrirRespaldoGlobal);
   document.querySelectorAll('[data-action="bloques"]').forEach(el=> el.onclick = abrirBloques);
+  document.querySelectorAll('[data-action="tu-anio"]').forEach(el=> el.onclick = ()=>TuAnio.abrir());
   document.querySelectorAll('[data-action="trend-go"]').forEach(el=>{
     const ir = ()=>{ STATE.viewingMonth = el.dataset.k; saveState(); render(); window.scrollTo && document.getElementById('view').scrollTo({top:0, behavior:'smooth'}); };
     el.addEventListener('click', ir);
