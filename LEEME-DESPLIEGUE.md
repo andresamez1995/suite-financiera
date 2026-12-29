@@ -2,6 +2,24 @@
 
 ## 0. Novedades de esta versión
 
+**v39: aviso por ley, plan de deudas y Hoy con lo que tienes.**
+- **Calculadora · «Por ley te llega X menos»:** en los meses de 2027 aparece debajo del neto lo que cambia frente a las reglas de 2026 con el mismo sueldo (salud, Fondo de Solidaridad, retención), con la ley de cada cambio, y avisa si más adelante en el año cambia otra vez (abril: reforma pensional).
+- **Gestor · Plan para salir de deudas** (Cuentas → Deudas): cuánto más puedes poner al mes, estrategia avalancha (primero la más cara) o bola de nieve (primero la más pequeña), el pago mensual de cada tarjeta y qué deudas entran. Muestra cuándo quedas libre, cuánto ahorras en intereses, el orden en que se acaba cada deuda y la gráfica contra «solo cuotas». Se guarda y se sincroniza. Archivo nuevo: `gastos/plan-deudas.js`.
+- **Hoy reparte solo la plata que ya tienes.** Los ingresos esperados (y los registrados con fecha futura) se muestran en «Por llegar», pero no cuentan hasta que llegan; cuando los registras, el presupuesto por día sube ese mismo día. Ya no hay límite por «lo que te deja tu sueldo»: para que una parte nunca se gaste, usa el **piso** en Ajustes.
+- **Hoy · Hasta cuándo te alcanza:** proyección día por día hasta el pago con tu gasto de un día normal y cada pago en su fecha (fijos, tarjetas, lo programado). Te dice el día en que se acaba la plata si sigues igual, o con cuánto llegas.
+- **Hoy · aviso de próximo sueldo:** si según la Calculadora tu próximo sueldo llega bastante menos que el anterior (como en enero de 2027), te avisa.
+
+**Año 2027 (v38).** La calculadora ya trae las cifras oficiales y las reglas nuevas:
+- Salario mínimo **$1.927.746** (Decreto 1985 de 2026), auxilio de transporte **$294.254** (Decreto 1986 de 2026) y UVT **$55.673** (Resolución DIAN 000045 de 2026).
+- **Salud por rangos** desde el 1-ene-2027 (Ley 2646 de 2026, art. 25): 4 % hasta 3 salarios mínimos, 4,5 % hasta 4, 5,5 % hasta 10, 6 % hasta 20 y 6,5 % hasta 25; la tarifa se aplica a todo el IBC. Contratistas: 12,5 %, 13 %, 13,5 % y 14 %.
+- **Retención en la fuente** con la tabla nueva (art. 53): empieza en 65 UVT con un tramo del 9 % y los demás tramos suman 2 o 3 UVT. La renta exenta del 25 % baja a 630 UVT al año y el tope de exentas + deducciones a 1.180 UVT. Las deducciones mensuales (vivienda, prepagada, dependientes) no cambian.
+- **Renta (año gravable 2027, se declara en 2028):** el tope de ingresos baja a 1.040 UVT; tarjeta, compras y consignaciones siguen en 1.400 UVT y patrimonio en 4.500. Dependientes adicionales: 40 UVT cada uno.
+- **Contratistas:** desde el 1-abr-2027 la empresa que te contrata te descuenta y paga los aportes (art. 161); el neto no cambia.
+- Ya estaban programados: Fondo de Solidaridad nuevo desde el 1-abr-2027 y recargo dominical/festivo del 100 % desde el 1-jul-2027.
+- El año siguiente aparece solo en el selector (en 2027 verás 2028 como «provisional» hasta cargar sus cifras). 2026 da exactamente lo mismo que antes.
+- **Hoy en diciembre:** si la calculadora aún no publicó enero, usa el neto del mes anterior marcado como «estimado» en vez de quedarse sin sueldo. Abre la Calculadora en enero para afinarlo.
+- La copia diaria en Drive ya se nombra con la fecha del celular (antes, después de las 7 p. m. quedaba con la de mañana).
+
 **Nueva app: Hoy (v29).** Responde «¿cuánto puedo gastar hoy?» con lo que registras en Gastos y tu sueldo de la Calculadora:
 - **Libre** = plata de tus cuentas del día a día (banco y efectivo; el ahorro no, salvo que lo marques) + ingresos esperados que llegan antes del pago − gastos fijos pendientes − lo que vence de tus tarjetas y lo que compras con ellas en el período − tu piso. Se reparte en los días que faltan para tu sueldo (último día hábil del mes, o el día que elijas). Si un día gastas más, los demás bajan un poco; si gastas menos, suben.
 - **Se recalcula solo** con cualquier cambio en Gastos o en la Calculadora (en este u otro dispositivo), al abrirla y al pasar la medianoche. No guarda resultados: siempre parte de tus datos.
@@ -39,7 +57,7 @@
 - **Reforma pensional:** desde el **1-abr-2027** el Fondo de Solidaridad sube (1,5 % a 3 %) para quien no esté en el régimen de transición; hay una casilla para marcarlo (aparece al pasar a 2027).
 - **Prima en junio y diciembre:** se resta la retención en la fuente estimada.
 - **Cesantías:** base con el último salario si no cambió en los últimos 3 meses (art. 253 CST); en Renta cuentan el año en que se consignan (las de 2026 son ingreso de 2027).
-- **Para tu contador:** 72 UVT por dependiente adicional, 1 % de compras con factura electrónica (si la activas en el gestor) y aviso cuando las transferencias entre tus cuentas te hacen pasar el tope de consignaciones.
+- **Para tu contador:** 72 UVT por dependiente adicional (40 UVT desde 2027), 1 % de compras con factura electrónica (si la activas en el gestor) y aviso cuando las transferencias entre tus cuentas te hacen pasar el tope de consignaciones.
 - Liquidación: el mínimo de 15 días aplica solo al contrato por obra o labor (opción nueva). El auxilio de transporte también cubre el de conectividad.
 
 **Nuevo**

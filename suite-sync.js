@@ -119,11 +119,12 @@
   function paquete(datos, extra){ var p = {app:'mi-suite-financiera', formato:1, guardadoEn:new Date().toISOString(), dispositivo:dispositivo(), datos:datos}; if(extra) Object.keys(extra).forEach(function(k){ p[k] = extra[k]; }); return p; }
   function crearCopia(nombre, datos){ return crear(nombre).then(function(a){ return escribir(a.id, paquete(datos)); }); }
   function podarCopias(){ return listar("name contains '"+PREF_COPIA+"'", RECIENTES).then(function(f){ return Promise.all(f.slice(DIAS_COPIAS+3).map(function(x){ return borrar(x.id); })); }); }
+  function fechaLocal(d){ var p = function(n){ return String(n).padStart(2,'0'); }; return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()); }   // la del celular (toISOString es UTC: en Colombia cambia de día a las 7 p. m.)
   function copiaDelDia(datos){
-    var hoy = new Date().toISOString().slice(0,10); if(ls(K.dia)===hoy) return Promise.resolve();
+    var hoy = fechaLocal(new Date()); if(ls(K.dia)===hoy) return Promise.resolve();
     return crearCopia(PREF_COPIA+hoy+'.json', datos).then(function(){ lset(K.dia, hoy); return podarCopias(); }).catch(function(){});
   }
-  function copiaSegura(etiqueta, datos){ return crearCopia(PREF_COPIA+etiqueta+'-'+new Date().toISOString().slice(0,19).replace(/[:T]/g,'-')+'.json', datos).catch(function(){}); }
+  function copiaSegura(etiqueta, datos){ return crearCopia(PREF_COPIA+etiqueta+'-'+(function(d){ return fechaLocal(d)+'-'+String(d.getHours()).padStart(2,'0')+'-'+String(d.getMinutes()).padStart(2,'0')+'-'+String(d.getSeconds()).padStart(2,'0'); })(new Date())+'.json', datos).catch(function(){}); }
 
   // ---------- aplicar cambios entrantes ----------
   function puedeAplicar(){
