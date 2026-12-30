@@ -82,6 +82,7 @@
     o.tarjetas = {}; if(esObj(c.tarjetas)) Object.keys(c.tarjetas).forEach(function(k){ var t = c.tarjetas[k]; if(esObj(t)){ var d = Math.round(numOk(t.dia,0)); o.tarjetas[idOk(k)] = d>=1 && d<=31 ? {dia:d} : {}; } });
     o.deudas = {}; if(esObj(c.deudas)) Object.keys(c.deudas).forEach(function(k){ var t = c.deudas[k]; if(esObj(t)){ var d = Math.round(numOk(t.dia,0)), x = {}; if(d>=1 && d<=31) x.dia = d; if(t.off===true) x.off = true; if(t.conSueldo===true) x.conSueldo = true; o.deudas[idOk(k)] = x; } });
     o.omitir = {}; if(esObj(c.omitir)) Object.keys(c.omitir).forEach(function(k){ if(c.omitir[k]===true && /^[\w.\-:]+\|\d{4}-\d{2}-\d{2}$/.test(k)) o.omitir[k] = true; });
+    o.semanaVista = DATE_RE.test(c.semanaVista) ? c.semanaVista : '';   // lunes de la última semana cuyo resumen ya viste
     o.descartados = (Array.isArray(c.descartados) ? c.descartados : []).filter(function(x){ return typeof x==='string' && x.length<=120; });
     return o;
   }
@@ -405,6 +406,9 @@
     // ---- línea del período (gasto variable por día) y promedio típico (últimos 60 días, sin fijos ni «no cuenta como gasto»)
     R.linea = [];
     for(var f=P.inicio; f<=fin; f=masDias(f,1)) R.linea.push({f:f, gasto: f<=hoy ? suma(varDe(f), valorVar) : null});
+    // ---- Resumen de la semana (v41): los lunes y martes, la semana anterior (lunes a domingo)
+    var dow = new Date(+hoy.slice(0,4), +hoy.slice(5,7)-1, +hoy.slice(8,10)).getDay();
+    R.semana = null; R._semanaPend = (dow===1 || dow===2) ? masDias(hoy, dow===1 ? -7 : -8) : null;
     var desde60 = masDias(hoy,-60), primero = D.expenses.reduce(function(m,e){ return e.date<m ? e.date : m; }, hoy);
     var ini60 = primero > desde60 ? primero : desde60, nDias = Math.max(0, entre(ini60, hoy));
     R.propuestas = propuestas(D, cfg, hoy);
@@ -422,6 +426,29 @@
       R.diasCaros = quitar;
     }
     R.proyeccion = proyectar(R, hoy, fin);
+    if(R._semanaPend){
+      var lun = R._semanaPend, semDias = [], items = [], totSem = 0, totAnt = 0;
+      for(var fs=lun, i7=0; i7<7; i7++, fs=masDias(fs,1)){ var ls = varDe(fs), gs = r2(suma(ls, valorVar)); semDias.push({f:fs, gasto:gs}); totSem += gs;
+        ls.forEach(function(e){ items.push({f:e.date, nombre: String(e.desc||'').trim() || nombreSub(D, e.catId, e.subId), monto:r2(valorVar(e))}); }); }
+      for(var fa=masDias(lun,-7), j7=0; j7<7; j7++, fa=masDias(fa,1)) totAnt += suma(varDe(fa), valorVar);
+      items.sort(function(a,b){ return b.monto - a.monto; });
+      var vistos = {}; items = items.filter(function(x){ var k = norm(x.nombre); if(vistos[k]) return false; vistos[k] = 1; return true; });   // un nombre una vez (el más grande)
+      R.semana = {desde:lun, hasta:masDias(lun,6), total:r2(totSem), antes:r2(totAnt), normal: R.tipico ? r2(R.tipico*7) : null, dias:semDias, top:items.slice(0,3),
+        verdes: R.tipico ? semDias.filter(function(d){ return d.gasto <= R.tipico; }).length : null, visto: cfg.semanaVista===lun};
+    }
+    delete R._semanaPend;
+    // ---- Escenario «si te llega lo que esperas» (v40): no cambia el número principal, se muestra al lado.
+    // Suma los ingresos esperados que aún no llegan (también los atrasados, con fecha de hoy) y los registrados con fecha futura.
+    var lleg = [];
+    R.esperados.forEach(function(x){ if(x.estado==='por_llegar' || x.estado==='atrasado') lleg.push({nombre:x.nombre, f: x.fecha < hoy ? hoy : x.fecha, monto:x.monto, atrasado:x.estado==='atrasado'}); });
+    R.futuros.forEach(function(x){ if(x.amount>0) lleg.push({nombre:x.desc||'Ingreso', f:x.date, monto:x.amount, registrado:true}); });
+    lleg.sort(function(a,b){ return a.f.localeCompare(b.f); });
+    var totLl = r2(suma(lleg, function(x){ return x.monto; }));
+    if(totLl > 0){
+      var L2 = r2(R.libreInicioHoy + totLl);
+      R.siLlega = {total:totLl, lista:lleg, libre:r2(R.libre + totLl), libreInicioHoy:L2, presupuestoHoy: L2>0 ? r2(L2/R.dias) : 0, deficit: R.libre + totLl < 0 ? r2(-(R.libre + totLl)) : 0, quedaHoy: L2>0 ? r2(L2/R.dias - R.gastoHoy) : r2(-R.gastoHoy)};
+      R.siLlega.proyeccion = proyectar(R, hoy, fin, lleg);
+    } else R.siLlega = null;
     R.semaforo = R.libre < 0 || R.presupuestoHoy<=0 ? 'rojo' : (R.tipico ? (R.presupuestoHoy >= R.tipico ? 'verde' : R.presupuestoHoy >= 0.7*R.tipico ? 'amarillo' : 'rojo') : 'verde');
     if(R.semaforo==='verde' && R.quedaHoy < 0) R.semaforo = 'amarillo';
 
@@ -509,7 +536,7 @@
      Arranca con lo que tienes hoy (sin el piso) y cada día descuenta lo que toca en su fecha: fijos, tarjetas, lo programado
      y tu gasto de un día normal. Los fijos de «varios pagos» sin fecha se reparten por igual en los días que faltan.
      Responde: ¿hasta qué día te alcanza si gastas como siempre? Ningún ingreso futuro entra. */
-  function proyectar(R, hoy, fin){
+  function proyectar(R, hoy, fin, entradas){
     if(!(R.tipico>0) || R.dias<1) return null;
     var ev = {}, add = function(f, v, q){ if(!(v>0)) return; var d = f < hoy ? hoy : (f > fin ? fin : f); ev[d] = r2((ev[d]||0) + v); if(q) q.push(d); };
     var nd = R.dias, repartir = 0;
@@ -517,14 +544,21 @@
     R.tarjetas.forEach(function(t){ if(!(t.compromiso>0)) return;
       var v = (t.detPrevio||[]).map(function(x){ return x.vence; }).filter(function(x){ return x>=hoy; }).sort()[0]; add(v || fin, t.compromiso); });
     R.futuros.forEach(function(x){ if(x.amount<0) add(x.date, -x.amount); });
+    var entra = {}; (entradas||[]).forEach(function(x){ var d = x.f < hoy ? hoy : (x.f > fin ? fin : x.f); entra[d] = r2((entra[d]||0) + x.monto); });
     var saldo = r2(R.saldoHoy - R.piso), puntos = [], alcanza = null, f = hoy, porDiaSuma = r2(repartir/nd);
     for(var k=0; k<nd; k++, f=masDias(f,1)){
       var gasto = k===0 ? Math.max(0, R.tipico - R.gastoHoy) : R.tipico;
-      saldo = r2(saldo - (ev[f]||0) - porDiaSuma - gasto);
-      puntos.push({f:f, saldo:saldo, fijos:r2((ev[f]||0)+porDiaSuma)});
-      if(saldo < 0 && alcanza===null) alcanza = k===0 ? masDias(hoy,-1) : masDias(f,-1);
+      saldo = r2(saldo + (entra[f]||0) - (ev[f]||0) - porDiaSuma - gasto);
+      puntos.push({f:f, saldo:saldo, fijos:r2((ev[f]||0)+porDiaSuma), entra:entra[f]||0});
     }
-    return {tipico:R.tipico, dias:nd, puntos:puntos, finSaldo:saldo, alcanzaHasta:alcanza, todo:alcanza===null, falta: saldo<0 ? r2(-saldo) : 0, sobra: saldo>0 ? saldo : 0, porLlegar:r2((R.porLlegar||0) + (R.entradasProgramadas||0))};
+    // Tramos en rojo. Con ingresos por llegar la plata puede bajar de cero y recuperarse: el «hueco» es el primer tramo en rojo;
+    // «alcanzaHasta» es el día antes de que empiece el tramo en rojo con el que llegas al pago (null si llegas con plata).
+    var tramos = [], t = null;
+    puntos.forEach(function(p){ if(p.saldo < 0){ if(!t){ t = {desde:p.f, hasta:p.f, peor:-p.saldo}; tramos.push(t); } else { t.hasta = p.f; t.peor = Math.max(t.peor, -p.saldo); } } else t = null; });
+    var finalRojo = saldo < 0 ? tramos[tramos.length-1] : null;
+    alcanza = finalRojo ? masDias(finalRojo.desde, -1) : null;
+    var hueco = !finalRojo && tramos.length ? {desde:tramos[0].desde, hasta:tramos[0].hasta, peor:r2(tramos[0].peor)} : null;
+    return {tipico:R.tipico, dias:nd, puntos:puntos, finSaldo:saldo, alcanzaHasta:alcanza, todo:alcanza===null && !hueco, llega:alcanza===null, hueco:hueco, falta: saldo<0 ? r2(-saldo) : 0, sobra: saldo>0 ? saldo : 0, porLlegar:r2((R.porLlegar||0) + (R.entradasProgramadas||0))};
   }
 
   /* ---------- Mensajes del día (en orden de importancia) ---------- */

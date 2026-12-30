@@ -2,6 +2,17 @@
 
 ## 0. Novedades de esta versión
 
+**v41: mentalidad, calendario y revisiones.**
+- **Gestor · Días adelantado** (primer bloque del Resumen): cuántos días lleva en tus cuentas la plata que gastas, junto a lo que llevas gastado en el mes. Meta: 30 días (que lo de un mes pague el siguiente). Barras de los últimos 6 meses y cuánta plata quieta suma un día. Archivo nuevo compartido: `suite-mentalidad.js`.
+- **Gestor · Mapa de calor del mes:** cada día según lo que gastaste en el día a día (sin «Debo» ni cuotas), con el día de la semana más caro de los últimos 3 meses. Toca un día para ver en qué se fue.
+- **Gestor · Tus suscripciones:** cobros que se repiten cada mes con valor parecido, lo que te cuestan al año y cuáles parecen canceladas. «Ya no la pago» la esconde (en todos tus dispositivos). Sale sola en enero, abril, julio y octubre; también se puede dejar fija en Personalizar el resumen.
+- **Gestor · Mes en verde:** los primeros 10 días del mes, si el anterior entró más de lo que gastaste, se celebra (con la racha de meses seguidos).
+- **Hoy · Calendario de la plata:** del día que llegó tu sueldo al próximo pago. Cada día muestra lo que entra y lo que sale; los días que vienen, lo que te quedaría al final del día (con lo que tienes o si llega lo esperado) y los pasados, lo que gastaste. Toca un día para el detalle.
+- **Hoy · Tu semana** (lunes y martes): lo que gastaste la semana anterior contra una semana normal, los días que te quedaste en un día normal, lo más grande y tus días adelantado.
+- A quien ya había personalizado el resumen se le agregan una vez «Días adelantado» y «Mapa de calor»; se pueden quitar.
+
+**v40: Hoy muestra los dos números.** El grande sigue siendo lo que puedes gastar con la plata que ya tienes (los ingresos no cuentan hasta que llegan). Debajo aparece «Si te llega lo que esperas»: cuánto tendrías por día si llegan tus ingresos esperados (y los registrados con fecha futura). La gráfica de «Hasta cuándo te alcanza» dibuja las dos líneas (la punteada sube el día en que llegaría cada ingreso) y avisa si, aun llegando la plata, hay días en rojo mientras llega. En «Así sale el número» está el detalle de cada ingreso esperado. Cuando registras uno, sale del escenario y entra al número real.
+
 **v39: aviso por ley, plan de deudas y Hoy con lo que tienes.**
 - **Calculadora · «Por ley te llega X menos»:** en los meses de 2027 aparece debajo del neto lo que cambia frente a las reglas de 2026 con el mismo sueldo (salud, Fondo de Solidaridad, retención), con la ley de cada cambio, y avisa si más adelante en el año cambia otra vez (abril: reforma pensional).
 - **Gestor · Plan para salir de deudas** (Cuentas → Deudas): cuánto más puedes poner al mes, estrategia avalancha (primero la más cara) o bola de nieve (primero la más pequeña), el pago mensual de cada tarjeta y qué deudas entran. Muestra cuándo quedas libre, cuánto ahorras en intereses, el orden en que se acaba cada deuda y la gráfica contra «solo cuotas». Se guarda y se sincroniza. Archivo nuevo: `gastos/plan-deudas.js`.

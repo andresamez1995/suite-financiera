@@ -12,6 +12,7 @@
 <script src="../suite-nav.js"></script>
 <script src="anio.js"></script>
 <script src="plan-deudas.js"></script>
+<script src="../suite-mentalidad.js"></script>
 <style>
 *{box-sizing:border-box;}
 .num{font-family:var(--font-display);}
@@ -260,6 +261,26 @@ details[open] > summary .sec-peek{display:none;}
 .acc-plus{width:48px; height:48px; border-radius:50%; background:var(--surface-2); display:inline-flex; align-items:center; justify-content:center; color:var(--accent);}
 @media (min-width:600px){ .acc-carousel{flex-wrap:wrap; overflow:visible; scroll-snap-type:none;} .acc-slot{flex:0 0 calc(50% - 6px);} }
 
+/* ---- v41: días adelantado, mapa de calor, suscripciones, mes en verde ---- */
+.cal-g{display:grid; grid-template-columns:repeat(7,1fr); gap:4px; margin-top:4px;}
+.cal-h{font-size:10.5px; color:var(--text-dim); text-align:center;}
+.cal-c{aspect-ratio:1; border:0; border-radius:7px; display:grid; place-items:center; font-size:11px; color:var(--text); padding:0; font-family:inherit; cursor:pointer; background:var(--surface-2);}
+.cal-c.vacia{background:transparent; cursor:default;}
+.cal-c.nf{background:transparent; border:1px dashed var(--border); color:var(--text-faint); cursor:default;}
+.cal-c.n1{background:color-mix(in srgb,var(--accent) 18%,var(--surface-2));} .cal-c.n2{background:color-mix(in srgb,var(--accent) 36%,var(--surface-2));}
+.cal-c.n3{background:color-mix(in srgb,var(--necesito) 50%,var(--surface-2));} .cal-c.n4{background:color-mix(in srgb,var(--quiero) 65%,var(--surface-2)); color:#fff;} .cal-c.n5{background:var(--danger); color:#fff;}
+.cal-c.hoy{outline:2px solid var(--text); outline-offset:1px;}
+.cal-ley{display:flex; align-items:center; gap:4px; justify-content:flex-end; font-size:10.5px; color:var(--text-dim); margin-top:6px;} .cal-ley .cal-c{width:14px; height:14px; aspect-ratio:auto; border-radius:4px; display:inline-block;}
+.sub-f{display:flex; justify-content:space-between; gap:10px; padding:8px 0; border-top:1px solid var(--border); font-size:13px;}
+.sub-f small{display:block; color:var(--text-dim); font-size:11.5px;} .sub-f.vieja{opacity:.7;}
+.sub-v{text-align:right; white-space:nowrap;} .sub-v b{font-family:var(--font-display); font-variant-numeric:tabular-nums;}
+.sub-x{border:0; background:none; color:var(--text-dim); font-size:11.5px; text-decoration:underline; padding:2px 0; cursor:pointer;}
+.celebra{position:relative; overflow:hidden; border:1px solid color-mix(in srgb,var(--accent) 40%,var(--border)); background:color-mix(in srgb,var(--accent) 9%,var(--surface));}
+.celebra-t{font-family:var(--font-display); font-size:18px; font-weight:700;}
+.confeti{position:absolute; inset:0; pointer-events:none;}
+.confeti i{position:absolute; top:-12px; width:7px; height:11px; border-radius:2px; opacity:.85; animation:caer 2.6s ease-in 2 forwards;}
+@keyframes caer{0%{transform:translateY(0) rotate(0);} 100%{transform:translateY(190px) rotate(540deg); opacity:0;}}
+@media (prefers-reduced-motion: reduce){ .confeti{display:none;} }
 /* ---- resumen por bloques, pago de tarjetas y opciones ---- */
 .card .sec-titulo{font-size:15px; font-weight:700; margin:0; color:var(--text); letter-spacing:-.005em;}
 .colchon-escala{display:flex; justify-content:space-between; font-size:11px; color:var(--text-faint);}
@@ -321,8 +342,9 @@ details[open] > summary .sec-peek{display:none;}
 <script>
 const STORAGE_KEY = 'finanzas_app_v12';
 // Bloques del Resumen que se pueden quitar o agregar (el saldo y la alerta siempre se muestran)
-const BLOQUES_IDS = ['anio','ritmo','colchon','tendencia','saldoMes','cupo','hormiga','ingresos','gastos','categorias','naturaleza'];
-const BLOQUES_DEF = ['ritmo','colchon','tendencia','cupo','hormiga','ingresos','gastos','categorias','naturaleza'];
+const BLOQUES_IDS = ['anio','adelanto','ritmo','calor','colchon','tendencia','saldoMes','cupo','hormiga','subs','ingresos','gastos','categorias','naturaleza'];
+const BLOQUES_DEF = ['adelanto','ritmo','calor','colchon','tendencia','cupo','hormiga','ingresos','gastos','categorias','naturaleza'];
+const BLOQUES_NUEVOS_V41 = ['adelanto','calor'];   // a quien ya personalizó el resumen se le agregan una vez
 const syncActiva = () => { try{ return localStorage.getItem('suite_sync_on')==='1'; }catch(e){ return false; } };
 const APP_VERSION = 13;
 let storageOk = true;
@@ -492,7 +514,9 @@ function sanitizeState(raw, strict){
   if(isObj(raw.ui)) Object.keys(raw.ui).slice(0,300).forEach(k=>{ const v=raw.ui[k]; if(typeof v==='boolean'||typeof v==='number') S.ui[cleanText(k,100)] = v; });
   if(isObj(raw.opciones)){ const o = raw.opciones;
     if(o.facturaE===true) S.opciones.facturaE = true;
-    if(Array.isArray(o.bloques)) S.opciones.bloques = o.bloques.filter(b=>typeof b==='string' && BLOQUES_IDS.includes(b)).filter((b,i,a)=>a.indexOf(b)===i); }
+    if(Array.isArray(o.bloques)) S.opciones.bloques = o.bloques.filter(b=>typeof b==='string' && BLOQUES_IDS.includes(b)).filter((b,i,a)=>a.indexOf(b)===i);
+    if(Number.isInteger(o.bv)) S.opciones.bv = o.bv;                                                               // versión de bloques ya agregados
+    if(Array.isArray(o.subsNo)) S.opciones.subsNo = o.subsNo.filter(k=>typeof k==='string' && k.length<=120).slice(0,200); }   // suscripciones que ya no pagas
   S.viewingMonth = MONTH_RE.test(raw.viewingMonth) ? raw.viewingMonth : monthKey(new Date());
   if(DATE_RE.test(raw.lastBackup)) S.lastBackup = raw.lastBackup;
   S.version = APP_VERSION;
@@ -1013,19 +1037,32 @@ function renderTrend(key){
 }
 
 /* ================= RESUMEN: bloques que se pueden quitar, agregar u ordenar (⚙ Ajustes → Personalizar el resumen) ================= */
-const BLOQUES_NOMBRE = {anio:'Tu año en plata', ritmo:'Ritmo de gasto del mes', colchon:'Tu colchón', hormiga:'Gastos hormiga', tendencia:'Tendencia de los últimos meses', saldoMes:'Cómo se movió tu saldo en el mes', cupo:'Uso del cupo de tus tarjetas',
+const BLOQUES_NOMBRE = {anio:'Tu año en plata', adelanto:'Días adelantado', calor:'Mapa de calor del mes', subs:'Tus suscripciones', ritmo:'Ritmo de gasto del mes', colchon:'Tu colchón', hormiga:'Gastos hormiga', tendencia:'Tendencia de los últimos meses', saldoMes:'Cómo se movió tu saldo en el mes', cupo:'Uso del cupo de tus tarjetas',
   ingresos:'Principales fuentes de ingreso', gastos:'En qué se va más la plata', categorias:'Categorías principales', naturaleza:'Debo, necesito, quiero'};
-const BLOQUES_AYUDA = {anio:'Tu año en historias, como el de Spotify (sale solo de mediados de noviembre a enero)', ritmo:'Lo que llevas gastado, día a día, contra el mes anterior', colchon:'Cuántos meses te alcanza lo que tienes hoy', hormiga:'Gastos pequeños de «Quiero» que se repiten', tendencia:'Lo disponible y lo gastado de cada mes', saldoMes:'El total de tus cuentas día a día',
+const BLOQUES_AYUDA = {anio:'Tu año en historias, como el de Spotify (sale solo de mediados de noviembre a enero)', adelanto:'Cuántos días lleva en tus cuentas la plata que gastas (la meta es 30)', calor:'Cada día del mes según cuánto gastaste en el día a día', subs:'Cobros que se repiten cada mes y lo que te cuestan al año (sale solo en enero, abril, julio y octubre)', ritmo:'Lo que llevas gastado, día a día, contra el mes anterior', colchon:'Cuántos meses te alcanza lo que tienes hoy', hormiga:'Gastos pequeños de «Quiero» que se repiten', tendencia:'Lo disponible y lo gastado de cada mes', saldoMes:'El total de tus cuentas día a día',
   cupo:'Solo aparece si registraste tarjetas con cupo', ingresos:'De dónde vino la plata del mes', gastos:'Tus etiquetas con más gasto', categorias:'Gráfica de dona con el detalle por subcategoría', naturaleza:'Cuánto es obligatorio y cuánto es gusto'};
-function bloquesActivos(){ const b = STATE.opciones && STATE.opciones.bloques; return Array.isArray(b) ? b : BLOQUES_DEF; }
+function bloquesActivos(){
+  const b = STATE.opciones && STATE.opciones.bloques; if(!Array.isArray(b)) return BLOQUES_DEF;
+  if(!(STATE.opciones.bv>=41)){   // v41: los bloques nuevos aparecen una vez aunque ya hayas personalizado el resumen (los puedes quitar)
+    STATE.opciones.bv = 41;
+    if(!b.includes('adelanto')) b.unshift('adelanto');
+    if(!b.includes('calor')){ const i = b.indexOf('ritmo'); b.splice(i>=0 ? i+1 : b.length, 0, 'calor'); }
+    try{ saveState(); }catch(e){}
+  }
+  return b;
+}
 const mesCorto = k => MESES[parseInt(k.slice(5,7),10)-1].toLowerCase();
 function seccion(sec, titulo, peek, cuerpo, abierto){
   return `<details class="card sec" data-sec="${sec}" ${abierto?'open':''}><summary class="sec-sum"><h3 class="sec-titulo">${esc(titulo)}</h3>${peek?`<span class="sec-peek">${peek}</span>`:''}<span class="chev">${ic('chev-right',14)}</span></summary>${cuerpo}</details>`;
 }
 function bloquesResumen(key, gasto, ingresosMes, detailedNivel){
   const anio = window.TuAnio && (TuAnio.enTemporada() || bloquesActivos().includes('anio')) ? TuAnio.tarjeta() : '';
-  const html = anio + bloquesActivos().map(id=>{
+  const subsTemporada = [0,3,6,9].includes(new Date().getMonth()) && key===today().slice(0,7);   // cada tres meses la revisión sale sola
+  const html = celebracionVerde(key) + anio + (subsTemporada && !bloquesActivos().includes('subs') ? renderSubs(key) : '') + bloquesActivos().map(id=>{
     if(id==='anio') return '';
+    if(id==='adelanto') return renderAdelanto(key);
+    if(id==='calor') return renderCalor(key);
+    if(id==='subs') return renderSubs(key);
     if(id==='tendencia') return renderTrend(key);
     if(id==='ritmo') return renderRitmo(key);
     if(id==='saldoMes') return renderSaldoMes(key);
@@ -1166,6 +1203,108 @@ function renderHormiga(key){
     `<div style="display:flex; justify-content:space-between; align-items:baseline; gap:10px;"><span class="big-num" style="font-size:22px;">${fmtCOP(total)}</span><span class="sub-label" style="margin:0; text-align:right;">${lista.length} gasto${lista.length>1?'s':''} de ${fmtCOP(HORMIGA_TOPE)} o menos</span></div>
      <div style="margin-top:8px;">${top.map(g=>`<div class="cupo-fila"><span>${esc(g.et)} · ${g.n} ${g.n===1?'vez':'veces'}</span><span>${fmtCOP(g.t)}</span></div>`).join('')}</div>
      <div class="sub-label" style="margin:10px 0 0; line-height:1.5;">${dia>=10 ? `Si todos los meses fueran así, serían unos ${fmtCOP(anual)} al año.` : `Llevas ${dia} día${dia>1?'s':''} del mes.`}${cmp} Cuentan los gastos pequeños que marcaste como «Quiero».</div>`);
+}
+
+/* ================= v41: días adelantado, mapa de calor, suscripciones y mes en verde ================= */
+// Días adelantado: la edad de tu plata (reglas en ../suite-mentalidad.js)
+function renderAdelanto(key){
+  const hoyK = today().slice(0,7); if(key>hoyK || !window.SuiteMentalidad) return '';
+  const r = SuiteMentalidad.edadPlata(STATE, today()), gastado = totalExpenses(key);
+  if(!r.ok) return seccion('bq-adelanto', BLOQUES_NOMBRE.adelanto, '', `<div class="empty-state sin-icono">Cuando tengas al menos un mes de movimientos registrados te digo cuántos días vas adelantado: cuántos días lleva en tus cuentas la plata que gastas.</div>`, true);
+  const d = r.dias, meta = 30, color = d>=meta ? 'var(--accent)' : d>=10 ? 'var(--necesito)' : 'var(--danger)';
+  const lectura = d>=meta ? `La plata de un mes ya paga el siguiente: si un ingreso se atrasa, no te descuadra.`
+    : d>=10 ? `Vas armando ventaja. La meta es ${meta} días: que lo que te entra este mes pague el próximo y un arriendo atrasado no te deje en rojo.`
+    : `Vives casi al día: lo que gastas hoy te llegó hace ${d<=1 ? "menos de un día" : "unos "+d+" días"}. Si un ingreso se atrasa, se nota de una.`;
+  const ant = r.porMes.length>1 ? r.porMes[r.porMes.length-2] : null, cambio = ant && ant.dias!==null ? d - ant.dias : null;
+  const tend = cambio===null ? '' : Math.abs(cambio)<2 ? ` Igual que en ${mesCorto(ant.k)}.` : cambio>0 ? ` Subió ${cambio} días frente a ${mesCorto(ant.k)}.` : ` Bajó ${-cambio} días frente a ${mesCorto(ant.k)}.`;
+  const vals = r.porMes.filter(x=>x.dias!==null), mx = Math.max(meta, ...vals.map(x=>x.dias), 1), W = 320, H = 78, bw = W/r.porMes.length;
+  const barras = r.porMes.map((x,i)=>{ if(x.dias===null) return ''; const h = Math.max(2, (H-22)*x.dias/mx), yy = H-14-h, ult = i===r.porMes.length-1;
+    return `<rect x="${(i*bw+bw*0.2).toFixed(1)}" y="${yy.toFixed(1)}" width="${(bw*0.6).toFixed(1)}" height="${h.toFixed(1)}" rx="3" fill="${ult ? color : 'var(--text-faint)'}" opacity="${ult?1:.55}"><title>${esc(mesCorto(x.k))}: ${x.dias} días</title></rect><text x="${(i*bw+bw/2).toFixed(1)}" y="${H-2}" font-size="9" text-anchor="middle">${esc(mesCorto(x.k).slice(0,3))}</text><text x="${(i*bw+bw/2).toFixed(1)}" y="${(yy-3).toFixed(1)}" font-size="9" text-anchor="middle" fill="var(--text-dim)">${x.dias}</text>`; }).join('');
+  const yMeta = H-14-(H-22)*meta/mx;
+  const svg = `<svg viewBox="0 0 ${W} ${H}" style="width:100%; height:auto; margin-top:10px;" role="img" aria-label="Días adelantado de los últimos meses"><line x1="0" x2="${W}" y1="${yMeta.toFixed(1)}" y2="${yMeta.toFixed(1)}" stroke="var(--accent)" stroke-dasharray="4 3" opacity=".6"/><text x="${W}" y="${(yMeta-3).toFixed(1)}" font-size="8.5" text-anchor="end" fill="var(--accent)">meta ${meta}</text>${barras}</svg>`;
+  const tip = d<meta && r.gastoDia>0 ? ` Cada ≈${fmtCOP(r.gastoDia)} que dejes quieto en tus cuentas (lo que sale en un día normal) es un día más de ventaja.` : '';
+  return seccion('bq-adelanto', BLOQUES_NOMBRE.adelanto, `${d} ${d===1?'día':'días'}`,
+    `<div style="display:flex; align-items:baseline; gap:8px; flex-wrap:wrap;"><span class="big-num" style="font-size:30px; color:${color};">${d}</span><span class="sub-label" style="margin:0;">${d===1?'día':'días'} adelantado · ${key===hoyK ? 'este mes llevas' : 'en el mes gastaste'} <b>${fmtCOP(gastado)}</b></span></div>
+     <div class="deb-bar" style="margin:10px 0 4px;"><div style="width:${(Math.min(1, d/meta)*100).toFixed(1)}%; background:${color};"></div></div>
+     <div class="colchon-escala"><span>al día</span><span>15</span><span>${meta}+ días</span></div>${svg}
+     <div class="sub-label" style="margin:8px 0 0; line-height:1.5;">En promedio, la plata que gastaste en los últimos 30 días llevaba <b>${d} ${d===1?'día':'días'}</b> en tus cuentas. ${lectura}${tend}${tip}</div>`, true);
+}
+
+// Mapa de calor: cada día del mes según lo que gastaste en el día a día (sin «Debo» ni cuotas de deudas)
+function gastoDiaADia(key){
+  const por = {}; gastosDelMes(key).forEach(e=>{ if(!isRealized(e) || nivelDe(e)==='debo' || esPagoDeudaGasto(e) || e.catId==='costos_financieros') return; (por[e.date] ||= []).push(e); }); return por;
+}
+function renderCalor(key){
+  const hoy = today(), hoyK = hoy.slice(0,7); if(key>hoyK) return '';
+  const por = gastoDiaADia(key), [y,m] = key.split('-').map(Number), dias = new Date(y,m,0).getDate(), tot = {};
+  Object.keys(por).forEach(d=>{ tot[d] = fixNum(por[d].reduce((t,e)=>t+e.amount,0)); });
+  const valores = Object.values(tot).filter(v=>v>0).sort((a,b)=>a-b);
+  if(!valores.length) return seccion('bq-calor', BLOQUES_NOMBRE.calor, '—', `<div class="empty-state sin-icono">Cuando registres gastos del día a día verás aquí qué días se te va más la plata.</div>`);
+  const q = p => valores[Math.min(valores.length-1, Math.floor(p*valores.length))], cortes = [q(.25), q(.5), q(.75), q(.92)];
+  const nivel = v => !(v>0) ? 0 : v<=cortes[0] ? 1 : v<=cortes[1] ? 2 : v<=cortes[2] ? 3 : v<=cortes[3] ? 4 : 5;
+  const primerDow = (new Date(y,m-1,1).getDay()+6)%7;   // lunes = 0
+  let celdas = ''; for(let i=0;i<primerDow;i++) celdas += '<span class="cal-c vacia"></span>';
+  for(let d=1; d<=dias; d++){ const iso = `${key}-${String(d).padStart(2,'0')}`, v = tot[iso]||0, fut = iso>hoy;
+    celdas += `<button type="button" class="cal-c n${fut ? 'f' : nivel(v)}${iso===hoy?' hoy':''}" ${fut ? 'disabled' : `onclick="calorDia('${iso}')"`} aria-label="${d}: ${fut ? 'todavía no' : fmtCOP(v)}"><span>${d}</span></button>`; }
+  // patrón por día de la semana con los últimos 3 meses
+  const sem = [0,0,0,0,0,0,0], cnt = [0,0,0,0,0,0,0];
+  [monthShift(key,-2), monthShift(key,-1), key].forEach(k=>{ const p = gastoDiaADia(k), [yy,mm] = k.split('-').map(Number), n = new Date(yy,mm,0).getDate();
+    for(let d=1; d<=n; d++){ const iso = `${k}-${String(d).padStart(2,'0')}`; if(iso>hoy) break; const dw = (new Date(yy,mm-1,d).getDay()+6)%7; cnt[dw]++; sem[dw] += (p[iso]||[]).reduce((t,e)=>t+e.amount,0); } });
+  const prom = sem.map((t,i)=>cnt[i] ? t/cnt[i] : 0), NOM = ['lunes','martes','miércoles','jueves','viernes','sábados','domingos'];
+  const orden = prom.map((v,i)=>[v,i]).sort((a,b)=>b[0]-a[0]), media = prom.reduce((a,b)=>a+b,0)/7;
+  const patron = orden[0][0] > media*1.3 ? `Tus días más caros suelen ser los <b>${NOM[orden[0][1]]}</b> (≈${fmtCOP(Math.round(orden[0][0]))} en promedio) y los más tranquilos los ${NOM[orden[6][1]]} (≈${fmtCOP(Math.round(orden[6][0]))}).` : `No hay un día de la semana que se dispare: gastas parecido todos los días.`;
+  const top = Object.entries(tot).sort((a,b)=>b[1]-a[1])[0];
+  return seccion('bq-calor', BLOQUES_NOMBRE.calor, `más caro: ${fechaCortaG(top[0])}`,
+    `<div class="cal-g">${['L','M','M','J','V','S','D'].map(x=>`<span class="cal-h">${x}</span>`).join('')}${celdas}</div>
+     <div class="cal-ley"><span>menos</span>${[1,2,3,4,5].map(n=>`<i class="cal-c n${n}"></i>`).join('')}<span>más</span></div>
+     <div id="calorDet" class="sub-label" style="margin:8px 0 0; line-height:1.5;">Toca un día para ver en qué se fue.</div>
+     <div class="sub-label" style="margin:8px 0 0; line-height:1.5;">${patron} No cuenta lo de «Debo» ni las cuotas de tus deudas.</div>`);
+}
+function calorDia(iso){
+  const box = document.getElementById('calorDet'); if(!box) return;
+  const l = (gastoDiaADia(iso.slice(0,7))[iso]||[]).slice().sort((a,b)=>b.amount-a.amount), t = l.reduce((s,e)=>s+e.amount,0);
+  box.innerHTML = !l.length ? `<b>${esc(fechaCortaG(iso))}:</b> sin gastos del día a día.` : `<b>${esc(fechaCortaG(iso))}: ${fmtCOP(t)}</b>` + l.slice(0,5).map(e=>{ const s = findSub(e.catId, e.subId); return `<div class="cupo-fila"><span>${esc((e.desc||'').trim() || (s ? s.name : 'Gasto'))}</span><span>${fmtCOP(e.amount)}</span></div>`; }).join('') + (l.length>5 ? `<div>y ${l.length-5} más</div>` : '');
+}
+
+// Suscripciones: cobros que se repiten casi todos los meses con un valor parecido
+function detectarSubs(){
+  const hoy = today(), desdeK = monthShift(hoy.slice(0,7), -5), g = {};
+  STATE.expenses.forEach(e=>{
+    if(e.date>hoy || e.date.slice(0,7)<desdeK || e.noGasto || e.applied===false || nivelDe(e)==='debo' || esPagoDeudaGasto(e) || e.catId==='costos_financieros') return;
+    const s = findSub(e.catId, e.subId), nombre = (e.desc||'').trim() || (s ? s.name : ''); if(!nombre) return;
+    const k = normName(nombre); (g[k] ||= {k, nombre, sub: s ? s.name : '', l:[]}).l.push(e);
+  });
+  const esSub = /suscrip|membres|stream|plataforma|netflix|spotify|disney|hbo|max\b|prime|youtube|icloud|google one|apple|chatgpt|claude|gym|gimnas/i;
+  return Object.values(g).map(x=>{
+    const meses = new Set(x.l.map(e=>e.date.slice(0,7))), montos = x.l.map(e=>e.amount).sort((a,b)=>a-b), med = montos[Math.floor(montos.length/2)];
+    const parecidos = x.l.filter(e=>Math.abs(e.amount-med) <= med*0.35).length / x.l.length, ult = x.l.map(e=>e.date).sort().pop();
+    const pista = esSub.test(x.nombre) || esSub.test(x.sub);
+    const ok = (meses.size>=3 || (pista && meses.size>=2)) && x.l.length/meses.size <= 1.5 && parecidos>=0.7 && med <= 600000;
+    return ok ? {k:x.k, nombre:x.nombre, mes:fixNum(med), anio:fixNum(med*12), ult, meses:meses.size, vieja: (new Date(hoy+'T00:00') - new Date(ult+'T00:00'))/86400000 > 45} : null;
+  }).filter(Boolean).filter(x=>!(STATE.opciones.subsNo||[]).includes(x.k)).sort((a,b)=>b.mes-a.mes);
+}
+function renderSubs(key){
+  const l = detectarSubs(), activas = l.filter(x=>!x.vieja), totMes = fixNum(activas.reduce((t,x)=>t+x.mes,0));
+  if(!l.length) return seccion('bq-subs', BLOQUES_NOMBRE.subs, '—', `<div class="empty-state sin-icono">No encontré cobros que se repitan cada mes con un valor parecido en los últimos 6 meses.</div>`);
+  const fila = x => `<div class="sub-f${x.vieja?' vieja':''}"><div><b>${esc(x.nombre)}</b><small>${x.vieja ? `¿La cancelaste? Último cobro el ${esc(fechaCortaG(x.ult))}` : `≈${fmtCOP(x.mes)} al mes · ${x.meses} de los últimos 6 meses`}</small></div><div class="sub-v"><b>${fmtCOP(x.anio)}</b><small>al año</small><button type="button" class="sub-x" data-sub="${esc(x.k)}" onclick="ocultarSub(this.dataset.sub)">Ya no la pago</button></div></div>`;
+  return seccion('bq-subs', BLOQUES_NOMBRE.subs, `≈${fmtCOP(totMes)}/mes`,
+    `<div style="display:flex; justify-content:space-between; align-items:baseline; gap:10px;"><span class="big-num" style="font-size:22px;">${fmtCOP(fixNum(totMes*12))}</span><span class="sub-label" style="margin:0; text-align:right;">al año en ${activas.length} cobro${activas.length===1?'':'s'} que se repite${activas.length===1?'':'n'}</span></div>
+     <div style="margin-top:8px;">${l.map(fila).join('')}</div>
+     <div class="sub-label" style="margin:10px 0 0; line-height:1.5;">Pregúntate por cada una: ¿la usé este mes? Si dejas de pagar una, márcala y no te la vuelvo a mostrar. Esta revisión sale sola cada tres meses.</div>`, true);
+}
+function ocultarSub(k){ const l = STATE.opciones.subsNo || (STATE.opciones.subsNo = []); if(!l.includes(k)) l.push(k); saveState(); render(); }
+
+// Mes en verde: si el mes pasado entró más de lo que gastaste, se celebra (los primeros 10 días del mes)
+function mesVerde(k){ const g = totalExpenses(k), i = receivedIncome(k); return monthHasData(k) && g>0 && i>=g ? {g, i, sobra:fixNum(i-g)} : null; }
+function celebracionVerde(key){
+  const hoy = today(), hoyK = hoy.slice(0,7); if(key!==hoyK || parseInt(hoy.slice(8,10),10)>10) return '';
+  const pk = prevMonthKey(hoyK), v = mesVerde(pk); if(!v || STATE.ui['verde:'+pk]) return '';
+  let racha = 1; for(let k=prevMonthKey(pk); racha<24 && mesVerde(k); k=prevMonthKey(k)) racha++;
+  const conf = Array.from({length:18}, (_,i)=>`<i style="left:${(i*5.5+3).toFixed(1)}%; animation-delay:${(i%6)*0.18}s; background:${['var(--accent)','var(--necesito)','var(--quiero)','var(--debo)'][i%4]};"></i>`).join('');
+  return `<div class="card celebra"><div class="confeti" aria-hidden="true">${conf}</div>
+    <div class="celebra-t">🎉 ¡Cerraste ${esc(MESES[parseInt(pk.slice(5,7),10)-1].toLowerCase())} en verde!</div>
+    <div class="sub-label" style="margin:6px 0 0; line-height:1.55;">Entraron <b>${fmtCOP(v.i)}</b> y gastaste <b>${fmtCOP(v.g)}</b>: te sobraron <b>${fmtCOP(v.sobra)}</b>.${racha>1 ? ` Llevas <b>${racha} meses seguidos</b> en verde.` : ''} Si dejas esa plata quieta, también suma días adelantado.</div>
+    <button type="button" class="btn btn-secondary" style="margin-top:10px;" onclick="STATE.ui['verde:${pk}']=true; saveState(); render();">¡Gracias!</button></div>`;
 }
 
 function abrirBloques(){

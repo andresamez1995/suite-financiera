@@ -11,6 +11,7 @@
 <script src="../suite-ui.js"></script>
 <script src="../suite-nav.js"></script>
 <script src="hoy-motor.js"></script>
+<script src="../suite-mentalidad.js"></script>
 <style>
 *{box-sizing:border-box;}
 html,body{margin:0; overflow:hidden; overscroll-behavior:none;}
@@ -42,6 +43,13 @@ main{flex:1 1 auto; min-height:0; overflow-y:auto; overscroll-behavior:contain; 
 .hero .grande.neg{color:var(--danger);}
 .hero .de{font-size:13.5px; color:var(--text-dim);}
 .hero .de b{color:var(--text); font-family:var(--font-display); font-variant-numeric:tabular-nums;}
+.si-llega{margin-top:12px; padding:10px 12px; border-radius:14px; background:color-mix(in srgb,var(--accent) 10%,var(--surface)); border:1px solid color-mix(in srgb,var(--accent) 30%,var(--border)); display:grid; grid-template-columns:1fr auto; gap:2px 10px; align-items:center;}
+.si-llega .t{font-size:12.5px; color:var(--text-dim);} .si-llega .t b{color:var(--text);}
+.si-llega .n{grid-row:1 / span 2; grid-column:2; font-family:var(--font-display); font-variant-numeric:tabular-nums; font-size:24px; font-weight:700; color:var(--accent); text-align:right; line-height:1.1;}
+.si-llega .n small{display:block; font-size:11px; font-weight:500; color:var(--text-dim);}
+.si-llega .s{font-size:12px; color:var(--text-dim);}
+.leyenda{display:flex; gap:14px; flex-wrap:wrap; font-size:12px; color:var(--text-dim); margin-top:4px;}
+.leyenda i{display:inline-block; width:14px; height:3px; border-radius:2px; vertical-align:middle; margin-right:5px;}
 .barra{height:10px; border-radius:99px; background:var(--surface-2); overflow:hidden; margin:12px 0 8px; position:relative;}
 .barra>i{display:block; height:100%; border-radius:99px; background:var(--accent); transition:width .5s ease;}
 .barra.pasado>i{background:var(--danger);}
@@ -80,6 +88,27 @@ main{flex:1 1 auto; min-height:0; overflow-y:auto; overscroll-behavior:contain; 
 .des tr.res td{font-weight:700; font-size:15px; color:var(--accent);}
 .des tr.res.neg td{color:var(--danger);}
 .des .neg{color:var(--danger);}
+/* ---- v41: calendario de la plata y resumen de la semana ---- */
+.calp-g{display:grid; grid-template-columns:repeat(7,1fr); gap:4px; margin-top:6px;}
+.calp-h{font-size:10.5px; color:var(--text-faint); text-align:center; padding-bottom:2px;}
+.calp-c{position:relative; min-height:46px; border-radius:9px; border:1px solid transparent; background:var(--surface-2); padding:3px 2px 2px; display:flex; flex-direction:column; align-items:center; gap:1px; font-size:11.5px; color:var(--text); cursor:pointer; font-family:inherit;}
+.calp-c.fuera{visibility:hidden;}
+.calp-c .dn{font-weight:600; font-variant-numeric:tabular-nums;}
+.calp-c .mk{display:flex; gap:2px; height:8px;} .calp-c .mk i{width:6px; height:6px; border-radius:50%; display:block;}
+.calp-c .mk .in{background:var(--accent);} .calp-c .mk .out{background:var(--necesito);} .calp-c .mk .pg{background:var(--text);}
+.calp-c .v{font-size:9px; color:var(--text-dim); font-variant-numeric:tabular-nums; line-height:1.1;}
+.calp-c.ok{background:color-mix(in srgb,var(--accent) 14%,var(--surface-2));}
+.calp-c.ojo{background:color-mix(in srgb,var(--necesito) 18%,var(--surface-2));}
+.calp-c.rojo{background:color-mix(in srgb,var(--danger) 28%,var(--surface-2));}
+.calp-c.pasado{opacity:.8;} .calp-c.hoy{border-color:var(--text);} .calp-c.sel{box-shadow:0 0 0 2px var(--accent); }
+.calp-esc{display:flex; gap:6px; margin-top:4px;} .calp-esc button{flex:1; border:1px solid var(--border); background:var(--surface-2); color:var(--text-dim); border-radius:999px; padding:6px 8px; font-size:12.5px; cursor:pointer; font-family:inherit;}
+.calp-esc button.on{background:var(--accent); color:#fff; border-color:var(--accent);}
+.calp-det{margin-top:10px; padding:10px 12px; border-radius:12px; background:var(--surface-2); font-size:13px;}
+.calp-det h4{margin:0 0 6px; font-size:13.5px;} .calp-det .r{display:flex; justify-content:space-between; gap:8px; padding:3px 0;} .calp-det .r b{font-variant-numeric:tabular-nums; white-space:nowrap;}
+.calp-ley{display:flex; gap:10px; flex-wrap:wrap; font-size:11px; color:var(--text-dim); margin-top:8px;} .calp-ley i{display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:4px; vertical-align:middle;}
+.sem-dias{display:grid; grid-template-columns:repeat(7,1fr); gap:4px; margin:10px 0 4px; align-items:end; height:64px;}
+.sem-dias div{display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap:3px; height:100%; font-size:10.5px; color:var(--text-dim);}
+.sem-dias i{display:block; width:70%; border-radius:4px 4px 2px 2px; min-height:3px;}
 details.plegable>summary{cursor:pointer; list-style:none; display:flex; align-items:center; gap:8px; font-size:15px; font-weight:700; min-height:28px;}
 details.plegable>summary::-webkit-details-marker{display:none;}
 details.plegable>summary .chev{margin-left:auto; color:var(--text-faint); transition:transform .2s; display:inline-flex;}
@@ -174,7 +203,8 @@ const leer = (k, d) => { try{ const v = JSON.parse(localStorage.getItem(k)||'nul
 const hoyISO = () => U.iso(new Date());
 const nuevoId = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2,6);
 let R = null, G = null, ultimoNumero = null, simMonto = 0, simMedio = 'cuenta', simCuotas = 1;
-const abiertos = new Set(['mensajes','proy']);
+const abiertos = new Set(['mensajes','proy','cal']);
+let calSel = null, calEsc = 'real';   // día escogido en el calendario y escenario (lo que tienes / si llega)
 
 /* ---------- Configuración (se guarda en co_hoy: se respalda y se sincroniza con lo demás) ---------- */
 function cfgLeer(){ return HoyMotor.limpiarConfig(leer(CFG_KEY, {})); }
@@ -210,10 +240,12 @@ function pintar(){
   if(!R.ok){ v.innerHTML = pantallaVacia(); return; }
   const h = [];
   h.push(heroHTML());
+  h.push(semanaHTML());
   if(leer(CFG_KEY, null)===null) h.push(bienvenidaHTML());
   h.push(mensajesHTML());
   h.push(propuestasHTML());
   h.push(proyeccionHTML());
+  h.push(calendarioHTML());
   h.push(desgloseHTML());
   h.push(periodoHTML());
   h.push(listasHTML());
@@ -245,13 +277,16 @@ function heroHTML(){
   if(PR && !def) frase += PR.todo ? ` Gastando como un día normal (≈${fmt0(PR.tipico)}) llegas al pago con ≈<b>${fmt0(PR.sobra)}</b> de sobra.`
     : PR.alcanzaHasta < R.hoy ? ` Gastando como un día normal (≈${fmt0(PR.tipico)}) no te alcanza: te faltarían ≈<b>${fmt0(PR.falta)}</b>.`
     : ` Ojo: gastando como un día normal (≈${fmt0(PR.tipico)}) te alcanza hasta el <b>${esc(U.fCorta(PR.alcanzaHasta))}</b> y te faltarían ≈<b>${fmt0(PR.falta)}</b>.`;
-  if(R.porLlegar>0 || R.entradasProgramadas>0) frase += ` <span style="color:var(--text-2)">Lo que esperas recibir (≈${fmt0((R.porLlegar||0)+(R.entradasProgramadas||0))}) no cuenta hasta que llegue.</span>`;
+  const SL = R.siLlega;
+  if(SL){ const P2 = SL.proyeccion;
+    frase += ` <span style="color:var(--text-2)">Si te llega lo que esperas (≈${fmt0(SL.total)}), tendrías ≈<b>${fmt0(SL.presupuestoHoy)}</b> por día${P2 ? (P2.todo ? ` y llegarías al pago con ≈${fmt0(P2.sobra)} de sobra` : P2.llega ? ` y llegarías al pago con ≈${fmt0(P2.sobra)}, pero del ${esc(U.fCorta(P2.hueco.desde))} al ${esc(U.fCorta(P2.hueco.hasta))} te quedarías corto ≈${fmt0(P2.hueco.peor)} mientras llega` : P2.alcanzaHasta < R.hoy ? `, pero aun así no alcanza: faltarían ≈${fmt0(P2.falta)}` : `; aun así se acaba el ${esc(U.fCorta(P2.alcanzaHasta))} (faltarían ≈${fmt0(P2.falta)})`) : ''}. Ese número no cuenta hasta que la plata llegue.</span>`; }
   const sueldo = R.sueldo && R.sueldo.monto>0 ? `≈${fmt0(R.sueldo.monto + R.sueldo.extras.reduce((t,x)=>t+x.monto,0))}` : '';
   return `<div class="card s-hero hero">
     <div class="lbl"><span class="sem ${R.semaforo}" aria-hidden="true"></span><span>${def ? 'Hoy no hay presupuesto libre' : pasado ? 'Hoy te pasaste' : 'Puedes gastar hoy'}</span><span class="sr-only">· ${semTxt}</span></div>
     <div class="grande ${pasado||def ? 'neg' : ''}">${pasado && !def ? '−'+fmt0(-R.quedaHoy) : grande}</div>
     <div class="de">${def ? `Te faltan <b>${fmt(R.deficit)}</b> para llegar al pago` : `de <b>${fmt0(R.presupuestoHoy)}</b> para hoy · llevas <b>${fmt(R.gastoHoy)}</b>`}</div>
     <div class="barra ${pasado||def ? 'pasado' : ''}" role="img" aria-label="Llevas ${Math.round(pct)} % del presupuesto de hoy"><i style="width:${pct.toFixed(1)}%"></i></div>
+    ${SL ? `<div class="si-llega"><span class="t">Si te llega lo que esperas (<b>≈${fmt0(SL.total)}</b>)</span><span class="n">${fmt0(SL.presupuestoHoy)}<small>por día</small></span><span class="s">${SL.lista.length===1 ? esc(SL.lista[0].nombre)+' · '+esc(U.fCorta(SL.lista[0].f)) : SL.lista.length+' ingresos · el primero el '+esc(U.fCorta(SL.lista[0].f))}${SL.proyeccion ? ' · '+(SL.proyeccion.todo ? 'alcanza hasta el pago' : SL.proyeccion.llega ? 'alcanza, con un hueco del '+esc(U.fCorta(SL.proyeccion.hueco.desde))+' al '+esc(U.fCorta(SL.proyeccion.hueco.hasta)) : SL.proyeccion.alcanzaHasta < R.hoy ? 'no alcanza' : 'alcanza hasta el '+esc(U.fCorta(SL.proyeccion.alcanzaHasta))) : ''}</span></div>` : ''}
     <div class="chips">
       <span class="chip">${ic('calendar',15)} Pago: <b>${esc(U.fCorta(R.pago))}</b>${sueldo ? ' · '+sueldo : ''}</span>
       <span class="chip">${ic('hoy',15)} Faltan <b>${R.dias}</b> ${R.dias===1?'día':'días'}</span>
@@ -284,22 +319,105 @@ function propuestasHTML(){
     ${f.length ? `<div class="grupo-t">Gastos que parecen fijos</div>${f.map(filaF).join('')}` : ''}${i.length ? `<div class="grupo-t">Ingresos que se repiten</div>${i.map(filaI).join('')}` : ''}</div>`;
 }
 function proyeccionHTML(){
-  const PR = R.proyeccion;
+  const PR = R.proyeccion, SL = R.siLlega, P2 = SL && SL.proyeccion;
   if(!PR) return R.tipico ? '' : `<details class="card plegable" data-id="proy"><summary>${ic('sube',20)} Hasta cuándo te alcanza<span class="chev">${ic('chev-down',16)}</span></summary><div class="vacio">Necesito al menos dos semanas de gastos registrados para saber cómo es un día normal tuyo.</div></details>`;
-  const L = PR.puntos, n = L.length, W = 320, H = 110, pb = 16, top = 8;
-  const ini = Math.max(0, R.saldoHoy - R.piso), vals = [ini, ...L.map(p=>p.saldo)], mx = Math.max(...vals, 1), mn = Math.min(...vals, 0);
-  const x = i => n<=1 ? W/2 : (i/(n))*W, y = v => top + (H-top-pb)*(mx - v)/((mx - mn) || 1);
-  const pts = [[0, ini], ...L.map((p,i)=>[i+1, p.saldo])].map(([i,v])=>`${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
-  const cero = mn<0 ? `<line x1="0" x2="${W}" y1="${y(0).toFixed(1)}" y2="${y(0).toFixed(1)}" stroke="var(--danger)" stroke-width="1" stroke-dasharray="3 3"/>` : '';
-  const golpes = L.map((p,i)=>p.fijos>0 && p.fijos >= PR.tipico*1.5 ? `<circle cx="${x(i+1).toFixed(1)}" cy="${y(p.saldo).toFixed(1)}" r="3" fill="var(--necesito)"><title>${U.fCorta(p.f)}: pagos por ${fmt(p.fijos)}</title></circle>` : '').join('');
-  const color = PR.todo ? 'var(--accent)' : 'var(--danger)';
-  const txt = PR.todo ? `Si gastas como un día normal tuyo (≈<b>${fmt0(PR.tipico)}</b>) y pagas lo que toca en su fecha, llegas al pago del ${esc(U.fCorta(R.pago))} con ≈<b>${fmt0(PR.sobra)}</b> de sobra.`
-    : PR.alcanzaHasta < R.hoy ? `Gastando como un día normal tuyo (≈<b>${fmt0(PR.tipico)}</b>) y pagando lo que toca, no te alcanza: al pago llegarías con ≈<b style="color:var(--danger)">${fmt0(PR.falta)}</b> de menos.`
-    : `Gastando como un día normal tuyo (≈<b>${fmt0(PR.tipico)}</b>) y pagando lo que toca en su fecha, te alcanza hasta el <b>${esc(U.fLarga(PR.alcanzaHasta))}</b>. Para llegar al pago del ${esc(U.fCorta(R.pago))} te faltarían ≈<b style="color:var(--danger)">${fmt0(PR.falta)}</b>: baja a ≈<b>${fmt0(R.presupuestoHoy)}</b> por día y llegas.`;
-  return `<details class="card plegable" data-id="proy"><summary>${ic(PR.todo ? 'sube' : 'baja',20)} Hasta cuándo te alcanza<span class="peek" style="margin-left:auto;">${PR.todo ? 'hasta el pago' : PR.alcanzaHasta < R.hoy ? 'no alcanza' : esc(U.fCorta(PR.alcanzaHasta))}</span><span class="chev" style="margin-left:8px;">${ic('chev-down',16)}</span></summary>
-    <svg class="graf" viewBox="0 0 ${W} ${H}" role="img" aria-label="Cómo bajaría tu plata día por día hasta el pago">${cero}<polyline points="${pts}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round"/>${golpes}
+  const n = PR.puntos.length, W = 320, H = 120, pb = 16, top = 8, ini = Math.max(0, R.saldoHoy - R.piso);
+  const series = [PR.puntos.map(p=>p.saldo)].concat(P2 ? [P2.puntos.map(p=>p.saldo)] : []);
+  const vals = [ini].concat(...series), mx = Math.max(...vals, 1), mn = Math.min(...vals, 0);
+  const x = i => n<1 ? 0 : (i/n)*W, y = v => top + (H-top-pb)*(mx - v)/((mx - mn) || 1);
+  const linea = (arr, col, dash) => `<polyline points="${[ini, ...arr].map((v,i)=>`${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ')}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round" ${dash ? 'stroke-dasharray="5 4"' : ''}/>`;
+  const cero = mn<0 ? `<line x1="0" x2="${W}" y1="${y(0).toFixed(1)}" y2="${y(0).toFixed(1)}" stroke="var(--text-faint)" stroke-width="1" stroke-dasharray="2 3"/><text x="${W}" y="${(y(0)-3).toFixed(1)}" font-size="8.5" text-anchor="end">$0</text>` : '';
+  const golpes = PR.puntos.map((p,i)=>p.fijos>0 && p.fijos >= PR.tipico*1.5 ? `<circle cx="${x(i+1).toFixed(1)}" cy="${y(p.saldo).toFixed(1)}" r="3" fill="var(--necesito)"><title>${U.fCorta(p.f)}: pagos por ${fmt(p.fijos)}</title></circle>` : '').join('');
+  const llegadas = P2 ? P2.puntos.map((p,i)=>p.entra>0 ? `<circle cx="${x(i+1).toFixed(1)}" cy="${y(p.saldo).toFixed(1)}" r="3.5" fill="var(--accent)"><title>${U.fCorta(p.f)}: llegaría ${fmt(p.entra)}</title></circle>` : '').join('') : '';
+  const colorReal = PR.todo ? 'var(--accent)' : 'var(--danger)';
+  const frase = (P, quien) => P.todo ? `${quien} llegas al pago del ${esc(U.fCorta(R.pago))} con ≈<b>${fmt0(P.sobra)}</b> de sobra.`
+    : P.llega ? `${quien} llegas al pago con ≈<b>${fmt0(P.sobra)}</b>, pero del <b>${esc(U.fCorta(P.hueco.desde))} al ${esc(U.fCorta(P.hueco.hasta))}</b> te quedas corto hasta ≈<b style="color:var(--danger)">${fmt0(P.hueco.peor)}</b> mientras llega la plata (tarjeta, ahorro o aguantar esos días).`
+    : P.alcanzaHasta < R.hoy ? `${quien} no te alcanza: al pago llegarías con ≈<b style="color:var(--danger)">${fmt0(P.falta)}</b> de menos.`
+    : `${quien} te alcanza hasta el <b>${esc(U.fLarga(P.alcanzaHasta))}</b> y te faltarían ≈<b style="color:var(--danger)">${fmt0(P.falta)}</b> para llegar al pago.`;
+  let txt = `Gastando como un día normal tuyo (≈<b>${fmt0(PR.tipico)}</b>) y pagando cada cosa en su fecha:<br>• ${frase(PR, 'Con lo que tienes hoy')}`;
+  if(P2) txt += `<br>• ${frase(P2, `Si te llega lo que esperas (≈${fmt0(SL.total)})`)}`;
+  if(!PR.llega && !(P2 && P2.llega)) txt += `<br>Para llegar con lo que tienes, baja a ≈<b>${fmt0(R.presupuestoHoy)}</b> por día${SL ? `; si llega lo esperado, a ≈<b>${fmt0(SL.presupuestoHoy)}</b>` : ''}.`;
+  else if(!PR.llega && P2 && P2.llega) txt += `<br>Sin esa plata, baja a ≈<b>${fmt0(R.presupuestoHoy)}</b> por día; con ella puedes gastar ≈<b>${fmt0(SL.presupuestoHoy)}</b>.`;
+  const peek = PR.todo ? 'hasta el pago' : PR.alcanzaHasta < R.hoy ? 'no alcanza' : esc(U.fCorta(PR.alcanzaHasta));
+  const peek2 = P2 ? `<small style="display:block; font-size:11px; font-weight:500; color:var(--text-dim);">si llega: ${P2.llega ? 'hasta el pago' : P2.alcanzaHasta < R.hoy ? 'no alcanza' : esc(U.fCorta(P2.alcanzaHasta))}</small>` : '';
+  return `<details class="card plegable" data-id="proy"><summary>${ic(PR.todo ? 'sube' : 'baja',20)} Hasta cuándo te alcanza<span class="peek" style="margin-left:auto; text-align:right;">${peek}${peek2}</span><span class="chev" style="margin-left:8px;">${ic('chev-down',16)}</span></summary>
+    <svg class="graf" viewBox="0 0 ${W} ${H}" role="img" aria-label="Cómo bajaría tu plata día por día hasta el pago${P2 ? ', con y sin lo que esperas recibir' : ''}">${cero}${P2 ? linea(P2.puntos.map(p=>p.saldo), 'var(--accent)', true) : ''}${linea(PR.puntos.map(p=>p.saldo), colorReal)}${golpes}${llegadas}
       <text x="0" y="${H-2}" font-size="9">Hoy</text><text x="${W}" y="${H-2}" font-size="9" text-anchor="end">${esc(U.fCorta(R.fin))}</text></svg>
-    <div class="sub" style="margin-top:8px;">${txt}${PR.porLlegar>0 ? ` No cuento los ≈${fmt0(PR.porLlegar)} que esperas recibir: cuando lleguen, esto se recalcula.` : ''} Los puntos son días con pagos grandes (fijos o tarjeta).</div></details>`;
+    ${P2 ? `<div class="leyenda"><span><i style="background:${colorReal}"></i>Con lo que tienes</span><span><i style="background:var(--accent); opacity:.8"></i>Si llega lo que esperas</span></div>` : ''}
+    <div class="sub" style="margin-top:8px; line-height:1.55;">${txt}</div>
+    <div class="sub" style="margin-top:6px; font-size:12px;">Los puntos amarillos son días con pagos grandes (fijos o tarjeta)${P2 ? '; los verdes, el día en que llegaría cada ingreso' : ''}. Cuando registres un ingreso en Gastos, la línea de «lo que tienes» sube sola.</div></details>`;
+}
+/* ---------- v41: resumen de la semana (lunes y martes) ---------- */
+function semanaHTML(){
+  const S = R.semana; if(!S || S.visto) return '';
+  const DS = ['L','M','M','J','V','S','D'], mx = Math.max(...S.dias.map(d=>d.gasto), R.tipico||0, 1);
+  const barras = S.dias.map((d,i)=>`<div><i style="height:${Math.max(3, d.gasto/mx*44).toFixed(0)}px; background:${R.tipico && d.gasto>R.tipico ? 'var(--necesito)' : 'var(--accent)'}" title="${esc(U.fCorta(d.f))}: ${fmt(d.gasto)}"></i>${DS[i]}</div>`).join('');
+  const cmp = S.normal ? (S.total <= S.normal*0.95 ? `<b>${fmt0(S.normal - S.total)} menos</b> que una semana normal (≈${fmt0(S.normal)})` : S.total >= S.normal*1.05 ? `<b>${fmt0(S.total - S.normal)} más</b> que una semana normal (≈${fmt0(S.normal)})` : `más o menos lo de una semana normal (≈${fmt0(S.normal)})`) : '';
+  const ant = S.antes>0 ? ` La anterior fueron ${fmt0(S.antes)}.` : '';
+  let edad = '';
+  try{ const e = window.SuiteMentalidad ? SuiteMentalidad.edadPlata(G, R.hoy) : null; if(e && e.ok) edad = ` Vas <b>${e.dias} ${e.dias===1?'día':'días'} adelantado</b> (la meta es 30).`; }catch(_){}
+  const top = S.top.length ? `<div class="sub" style="margin-top:6px;">Lo más grande: ${S.top.map(x=>`${esc(x.nombre)} (${fmt0(x.monto)})`).join(', ')}.</div>` : '';
+  return `<div class="card"><h3>${ic('calendar',20)} Tu semana · ${esc(U.fCorta(S.desde))} al ${esc(U.fCorta(S.hasta))}</h3>
+    <div class="sub">Gastaste <b>${fmt0(S.total)}</b> en el día a día${cmp ? ', '+cmp : ''}.${ant}${S.verdes!==null ? ` <b>${S.verdes} de 7 días</b> te quedaste en un día normal o menos.` : ''}${edad}</div>
+    <div class="sem-dias" role="img" aria-label="Gasto de cada día de la semana">${barras}</div>${top}
+    <div class="aj-acc" style="margin-top:10px;"><button class="btn btn-sec btn-mini" data-act="semana-ok" data-k="${esc(S.desde)}">Listo</button></div></div>`;
+}
+
+/* ---------- v41: calendario de la plata (del día que llegó tu sueldo hasta el próximo pago) ---------- */
+function eventosCal(){
+  const ev = {}, add = (f, x) => { (ev[f] ||= []).push(x); };
+  R.fijos.forEach(f=>{ if(f.estado==='omitido') return; add(f.fecha, {tipo:'out', nombre:f.nombre, monto: f.falta>0 ? f.falta : (f.pagado||0), hecho: f.estado==='pagado' || !(f.falta>0), atrasado: f.estado==='atrasado'}); });
+  R.tarjetas.forEach(t=>(t.detPrevio||[]).forEach(v=>{ if(v.pendiente>0 || v.pagadoAntes>0) add(v.vence, {tipo:'out', nombre:'Tarjeta '+t.nombre, monto: v.pendiente>0 ? v.pendiente : v.pagadoAntes, hecho: !(v.pendiente>0)}); }));
+  R.futuros.forEach(x=>add(x.date, {tipo: x.amount<0 ? 'out' : 'in', nombre:x.desc||'Movimiento programado', monto:Math.abs(x.amount), programado:true}));
+  R.esperados.forEach(x=>{ if(x.estado==='despues') return; add(x.fecha, {tipo:'in', nombre:x.nombre, monto: x.recibido>0 ? x.recibido : x.monto, hecho: x.estado==='recibido', atrasado: x.estado==='atrasado', esperado: x.estado!=='recibido'}); });
+  add(R.pago, {tipo:'pago', nombre:'Tu sueldo', monto: R.sueldo && R.sueldo.monto>0 ? R.sueldo.monto : 0});
+  return ev;
+}
+function calendarioHTML(){
+  if(!R.linea || !R.linea.length) return '';
+  const ev = eventosCal(), ini = R.linea[0].f, finCal = R.pago > R.fin ? R.pago : R.fin;
+  const PR = calEsc==='si' && R.siLlega && R.siLlega.proyeccion ? R.siLlega.proyeccion : R.proyeccion;
+  const saldoDe = {}; if(PR) PR.puntos.forEach(p=>{ saldoDe[p.f] = p.saldo; });
+  const gastoDe = {}; R.linea.forEach(d=>{ if(d.gasto!==null) gastoDe[d.f] = d.gasto; });
+  if(!calSel || calSel < ini || calSel > finCal) calSel = R.hoy;
+  const dows = d => (new Date(+d.slice(0,4), +d.slice(5,7)-1, +d.slice(8,10)).getDay()+6)%7;
+  let celdas = ''; for(let i=0;i<dows(ini);i++) celdas += '<span class="calp-c fuera"></span>';
+  const tip = R.tipico || 0;
+  for(let f=ini; f<=finCal; f=U.masDias(f,1)){
+    const l = ev[f] || [], pas = f < R.hoy, s = saldoDe[f];
+    let clase = '', v = '';
+    if(pas){ const g = gastoDe[f]||0; clase = 'pasado ' + (!tip ? '' : g<=tip ? 'ok' : g<=tip*1.5 ? 'ojo' : 'rojo'); v = g>0 ? fmtCorto(g) : ''; }
+    else if(s!==undefined){ clase = s<0 ? 'rojo' : s < tip*3 ? 'ojo' : 'ok'; v = fmtCorto(s); }
+    const mk = [...new Set(l.map(x=>x.tipo))].map(t=>`<i class="${t==='in'?'in':t==='pago'?'pg':'out'}"></i>`).join('');
+    celdas += `<button type="button" class="calp-c ${clase}${f===R.hoy?' hoy':''}${f===calSel?' sel':''}" data-act="cal-dia" data-k="${f}" aria-label="${esc(U.fLarga(f))}"><span class="dn">${+f.slice(8,10)}</span><span class="mk">${mk}</span><span class="v">${v}</span></button>`;
+  }
+  const esc2 = R.siLlega ? `<div class="calp-esc"><button type="button" data-act="cal-esc" data-k="real" class="${calEsc!=='si'?'on':''}">Con lo que tienes</button><button type="button" data-act="cal-esc" data-k="si" class="${calEsc==='si'?'on':''}">Si llega lo que esperas</button></div>` : '';
+  const nPag = Object.keys(ev).filter(f=>f>=R.hoy).reduce((t,f)=>t+ev[f].filter(x=>x.tipo==='out' && !x.hecho).length, 0);
+  const nIng = Object.keys(ev).filter(f=>f>=R.hoy).reduce((t,f)=>t+ev[f].filter(x=>x.tipo==='in' && !x.hecho).length, 0);
+  return `<details class="card plegable" data-id="cal"><summary>${ic('calendar',20)} Calendario de la plata<span class="peek" style="margin-left:auto; text-align:right; font-size:12px; line-height:1.3;">${nPag} por pagar<br>${nIng} por llegar</span><span class="chev" style="margin-left:8px;">${ic('chev-down',16)}</span></summary>
+    ${esc2}<div class="calp-g">${['L','M','M','J','V','S','D'].map(x=>`<span class="calp-h">${x}</span>`).join('')}${celdas}</div>
+    <div class="calp-ley"><span><i style="background:var(--accent)"></i>entra plata</span><span><i style="background:var(--necesito)"></i>pago</span><span><i style="background:var(--text)"></i>tu sueldo</span><span>Días que vienen: lo que te quedaría al final del día${calEsc==='si' ? ' si llega lo esperado' : ''}. Días pasados: lo que gastaste.</span></div>
+    <div id="calDet">${calDetalle(ev, saldoDe, gastoDe)}</div></details>`;
+}
+function fmtCorto(v){ const a = Math.abs(v), sg = v<0 ? '−' : ''; return a>=1e6 ? sg+(a/1e6).toFixed(a>=1e7?0:1).replace('.',',')+'M' : a>=1e3 ? sg+Math.round(a/1e3)+'k' : sg+Math.round(a); }
+function calDetalle(ev, saldoDe, gastoDe){
+  const f = calSel, l = ev[f] || [], pas = f < R.hoy;
+  const filas = l.map(x=>`<div class="r"><span>${x.tipo==='in' ? '↑' : x.tipo==='pago' ? '★' : '↓'} ${esc(x.nombre)}${x.hecho ? ' ✓' : x.atrasado ? ' (atrasado)' : x.esperado ? ' (esperado)' : x.programado ? ' (programado)' : ''}</span><b style="color:${x.tipo==='out' ? 'var(--text)' : 'var(--accent)'}">${x.tipo==='out' ? '−' : '+'}${fmt0(x.monto)}</b></div>`).join('');
+  let pie = '';
+  if(pas) pie = `<div class="r"><span>Gastaste en el día a día</span><b>${fmt0(gastoDe[f]||0)}</b></div>${R.tipico ? `<div class="sub">Un día normal tuyo: ≈${fmt0(R.tipico)}.</div>` : ''}`;
+  else {
+    const s1 = R.proyeccion && R.proyeccion.puntos.find(p=>p.f===f), s2 = R.siLlega && R.siLlega.proyeccion && R.siLlega.proyeccion.puntos.find(p=>p.f===f);
+    if(s1) pie += `<div class="r"><span>Te quedaría al final del día</span><b style="color:${s1.saldo<0?'var(--danger)':'var(--text)'}">${fmt0(s1.saldo)}</b></div>`;
+    if(s2) pie += `<div class="r"><span>Si llega lo que esperas</span><b style="color:${s2.saldo<0?'var(--danger)':'var(--accent)'}">${fmt0(s2.saldo)}</b></div>`;
+    if(s1 || s2) pie += `<div class="sub">Gastando como un día normal (≈${fmt0(R.tipico||0)}) y pagando cada cosa en su fecha${R.piso ? ', sin tocar tu piso' : ''}.</div>`;
+    else if(f>R.fin) pie = `<div class="sub">Día de pago: aquí arranca un período nuevo.</div>`;
+  }
+  return `<div class="calp-det"><h4>${esc(U.fLarga(f))}${f===R.hoy ? ' · hoy' : ''}</h4>${filas || (pas ? '' : '<div class="sub">Sin pagos ni ingresos este día.</div>')}${pie}</div>`;
+}
+function repintarCal(){
+  const d = document.querySelector('details[data-id="cal"]'); if(!d) return;
+  const t = document.createElement('div'); t.innerHTML = calendarioHTML(); const n = t.firstElementChild; if(!n) return;
+  n.open = true; d.replaceWith(n); n.addEventListener('toggle', ()=>{ if(n.open) abiertos.add('cal'); else abiertos.delete('cal'); });
 }
 function desgloseHTML(){
   const filas = [], fila = (t, v, cls, raw) => filas.push(`<tr class="${cls||''}"><td>${t}</td><td class="v ${(!raw && v<0)?'neg':''}">${raw ? v : (v<0 ? '−'+fmt(-v) : fmt(v))}</td></tr>`);
@@ -320,6 +438,8 @@ function desgloseHTML(){
   fila('− Gastado hoy', -R.gastoHoy);
   const queda = R.deficit>0 ? 0 : R.quedaHoy;
   fila('= Te queda hoy', queda, (queda<0 || R.deficit>0) ? 'res neg' : 'res');
+  if(R.siLlega){ fila('Si te llega lo que esperas', '', '', true); R.siLlega.lista.forEach(x=>fila(`+ ${esc(x.nombre)} · ${esc(U.fCorta(x.f))}${x.atrasado ? ' (atrasado)' : ''}`, x.monto, 'sub'));
+    fila(`= ${fmt(Math.max(0,R.siLlega.libreInicioHoy))} ÷ ${R.dias} ${R.dias===1?'día':'días'}`, R.siLlega.presupuestoHoy, 'tot'); }
   return `<details class="card plegable" data-id="desglose"><summary>${ic('calc',20)} Así sale el número<span class="chev">${ic('chev-down',16)}</span></summary><table class="des">${filas.join('')}</table>
     <div class="sub" style="margin-top:10px;">Los gastos fijos y lo de las tarjetas se apartan antes de repartir: así el arriendo o el extracto no te toman por sorpresa. Los ingresos solo cuentan cuando llegan: si mañana te entra plata, el presupuesto por día sube ese día. ${R.cuentasDia.length < R.cuentas.length ? 'Las cuentas de ahorro no cuentan (puedes cambiarlo en Ajustes).' : ''}</div></details>`;
 }
@@ -420,6 +540,9 @@ $('view').addEventListener('click', async e=>{
   else if(a==='prop-no') cfgCambiar(c=>{ if(c.descartados.indexOf(k)<0) c.descartados.push(k); });
   else if(a==='fijo') abrirFijoDetalle(k);
   else if(a==='tarjeta') abrirTarjeta(k);
+  else if(a==='cal-dia'){ calSel = k; repintarCal(); }
+  else if(a==='cal-esc'){ calEsc = k; repintarCal(); }
+  else if(a==='semana-ok') cfgCambiar(c=>{ c.semanaVista = k; });
 });
 function aceptarPropuesta(k){
   const hoy = hoyISO(), pf = R.propuestas.fijos.find(p=>p.clave===k), pi = R.propuestas.ingresos.find(p=>p.clave===k);
