@@ -2,6 +2,35 @@
 
 ## 0. Novedades de esta versión
 
+**v47 · Hecha para Colombia**
+
+*Nuevo*
+- **Mensaje del banco:** toca **+** → «Pegar el mensaje del banco» y el registro queda lleno (monto, comercio, cuenta, categoría y fecha). Reconoce Bancolombia, Nequi, DaviPlata, Davivienda, Nu, BBVA, Caja Social y RappiCard; ignora claves y compras rechazadas, avisa si ya lo tenías registrado y aprende a qué cuenta corresponden los cuatro últimos números. **En Android**, con la app instalada, basta con *Compartir* el SMS con «Mi Suite» (esa opción puede tardar uno o dos días en aparecer: Android actualiza la app instalada cuando el celular está cargando y con wifi; «Pegar» funciona desde el primer momento). Se lee en el celular; no se envía a ninguna parte. En compras en dólares deja el monto vacío para que escribas el valor en pesos.
+- **Cuadra tus saldos** (Hoy y Cuentas, una vez a la semana): comparas cada cuenta con tu banco y, si no es igual, te muestra qué puede ser (un pago repetido, un fijo sin registrar, una cuota de manejo) antes de dejar un ajuste. Se apaga en Ajustes → Hoy.
+- **Día de pago:** último día hábil, un día fijo, **cada quincena** (15 y 30) o **último o penúltimo viernes**. Con quincena, Hoy reparte medio sueldo en cada una.
+- **Fechas que te importan** (Hoy): intereses de cesantías, cesantías, primas, planilla PILA si eres independiente, tu fecha de renta con los dos últimos números de la cédula y el próximo festivo. La campana abre tu Google Calendar con el recordatorio listo (sin montos); cada gasto fijo y cada tarjeta tienen «Recordármelo cada mes».
+- **Horas extra en tres toques** (Sueldo → Turnos): horas extra, domingo o festivo, turno de noche, vacaciones. Muestra cuánto vale y en qué mes te lo pagan antes de guardar.
+- **Renta:** de enero a octubre abre en el año que se presenta este año y dice tu fecha límite.
+- **Bienvenida** con bancos colombianos para tocar y «¿Cuándo te pagan?» en Hoy.
+- **Ventanas que se cierran deslizando hacia abajo**, iguales en toda la app.
+
+*Gráficas*
+- Todas usan el mismo dibujo: se tocan o se recorren con el dedo y arriba se lee el valor. La dona y «Categorías principales» quedaron en **una sola lista** que se abre por subcategoría y compara con el mes anterior.
+- El ritmo de gasto ya no proyecta en línea recta (el arriendo del día 4 inflaba el mes): suma lo que gastaste en el resto del mes anterior.
+
+*Arreglos*
+- **Festivo nuevo:** Virgen de Chiquinquirá (Ley 2578 de 2026), desde 2026. Si trabajaste el 13 de julio de 2026, ahora cuenta como festivo.
+- Pagar una tarjeta con intereses desde Hoy la dejaba como pendiente; «Pagar» abre ahora la ventana real de la tarjeta.
+- El diagnóstico de fijos ya no propone como fijo un gasto que cambia mucho de un mes a otro.
+- Quien empieza hoy ya no ve avisos de «ayer» ni de un sueldo sin registrar.
+- Montos negativos en Sueldo salían «$-337.963»; ahora «−$337.963» y también se ocultan con el ojo.
+- **Borrar todo** guarda antes una copia de seguridad.
+- En v46 quedaron sin quitar el selector Simple/Completo de Sueldo → Contrato y la firma al final de Sueldo: ahora sí se quitaron.
+
+*Se quitó o se juntó:* la dona, las cajas dentro de cajas, «(COP)» en cada campo, los nombres «gestor» y «calculadora» en los textos (ahora: Gastos, Cuentas, Sueldo) y, del modo simple, nada: ahora incluye Turnos.
+
+Archivos nuevos: `suite-graficas.js`, `suite-mensajes.js`, `gastos/cuadre.js`. Los resultados de 2026 no cambian (salvo el festivo nuevo) y los datos guardados son los mismos.
+
 **v46 · Menos pasos**
 
 - **Registrar sin salir:** la ventana del + se abre encima de la pantalla en la que estás. Pide cuánto y en qué; categoría, cuenta y fecha salen resumidas en una línea («Cambiar» las abre). Reconoce lo que escribes por tu historial y, si algo siempre cuesta lo mismo, pone el monto.
@@ -133,12 +162,13 @@
 - `suite-config.js` — configuración (opcional): aquí puedes pegar el **ID de cliente de Google** y tu **correo de contacto**.
 - `suite-sync-core.js`, `suite-sync.js` — la sincronización con Google Drive.
 - `suite-ui.js` — ventanas de aviso y confirmación propias.
+- `suite-graficas.js` — todas las gráficas. `suite-mensajes.js` — lee los mensajes del banco. `suite-copias.js` — copias automáticas.
 - `privacidad.html` — política de privacidad (tu correo aparece ahí si lo pones en `suite-config.js`).
 
 ## 2. Subir la versión nueva a GitHub
 1. Descomprime el zip. Dentro hay una carpeta `mi-suite-financiera/`: lo que subes es **su contenido**, no la carpeta contenedora.
 2. En tu repositorio `suite-financiera`: *Add file → Upload files* y arrastra todo el contenido (incluidas las carpetas `fonts/`, `icons/`, `calculadora/`, `gastos/` y la nueva `hoy/`). Si el navegador no deja arrastrar carpetas, súbelas una por una.
-3. Escribe un mensaje (ej. «sincronización con Drive») y haz *Commit changes* a `main`.
+3. Escribe un mensaje (ej. «v47») y haz *Commit changes* a `main`.
 4. Espera 1–2 minutos (pestaña *Actions* o *Settings → Pages* muestra el despliegue). Abre `https://andresamez1995.github.io/suite-financiera/`.
 5. En la app ya instalada saldrá «Hay una versión nueva · Actualizar» (o menú ⋯ → *Buscar actualización*).
 6. Limpieza opcional: subir archivos no borra los viejos. En GitHub puedes eliminar `icon.png` y `_headers` (ya no se usan; dejarlos no rompe nada).

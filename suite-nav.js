@@ -70,6 +70,37 @@
     if(document.body) armar(); else document.addEventListener('DOMContentLoaded', armar);
   }
 
+  // ---------- Deslizar hacia abajo para cerrar una ventana (desde la rayita o el título), igual que tocar afuera ----------
+  // Los oyentes van solo en los contenedores de ventanas: el resto de la pantalla se desplaza sin esperar a este código.
+  var hoja = null, yIni = 0, baja = 0, tIni = 0;
+  function suelta(s){ s.style.transition = 'transform .18s ease-out'; s.style.transform = ''; }
+  function arrastre(c){
+    c.addEventListener('touchstart', function(e){
+      hoja = null; var s = e.target.closest && e.target.closest('.modal-sheet, .mg-box, #sheet, #syncSheet');
+      if(!s || e.touches.length!==1 || window.innerWidth>=600 || s.scrollTop>0 || e.target.closest('button, input, select, textarea, a, summary, label')) return;
+      if(e.touches[0].clientY - s.getBoundingClientRect().top > 64) return;
+      hoja = s; yIni = e.touches[0].clientY; baja = 0; tIni = Date.now();
+    }, {passive:true});
+    c.addEventListener('touchmove', function(e){
+      if(!hoja) return; baja = Math.max(0, e.touches[0].clientY - yIni);
+      if(baja>4 && e.cancelable) e.preventDefault();
+      hoja.style.animation = 'none'; hoja.style.transition = 'none'; hoja.style.transform = baja>4 ? 'translateY('+baja+'px)' : '';
+    }, {passive:false});
+    var fin = function(){
+      if(!hoja) return; var s = hoja, d = baja; hoja = null; if(d<=4) return;
+      if(d<110 && !(d>36 && d/(Date.now()-tIni)>.6)){ suelta(s); return; }
+      s.style.transition = 'transform .15s ease-in'; s.style.transform = 'translateY(100%)';
+      setTimeout(function(){
+        var o = s.parentNode; if(!o) return;
+        if(o.classList.contains('mg-overlay') && window.__cerrarVentana) window.__cerrarVentana(o); else o.click();
+        setTimeout(function(){ if(s.isConnected) suelta(s); }, 40);   // las ventanas fijas vuelven a su sitio
+      }, 150);
+    };
+    c.addEventListener('touchend', fin); c.addEventListener('touchcancel', function(){ if(hoja) suelta(hoja); hoja = null; });
+  }
+  var armarArrastre = function(){ document.querySelectorAll('#modal-root, .mg-overlay, #overlay, #syncOverlay').forEach(arrastre); };
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', armarArrastre); else armarArrastre();
+
   // «Atrás» del celular: el index pide cerrar la ventana que esté encima
   window.addEventListener('message', function(e){
     if(e.origin!==location.origin || !e.data || e.data.suite!=='cerrar') return;
@@ -83,7 +114,7 @@
   });
 
   window.SuiteNav = {
-    enSuite: EN, enviar: enviar, modo: modo, avisarModo: avisarModo, oculto: oculto, alternarOculto: alternarOculto, aplicarOculto: aplicarOculto,
+    arrastre: arrastre, enSuite: EN, enviar: enviar, modo: modo, avisarModo: avisarModo, oculto: oculto, alternarOculto: alternarOculto, aplicarOculto: aplicarOculto,
     ponerModo: function(m){ try{ localStorage.setItem(MODO, m==='simple' ? 'simple' : 'completo'); }catch(e){} avisarModo(); },
     // Botones del encabezado, iguales en las tres apps
     menu: function(){

@@ -10,6 +10,7 @@
 <script src="../suite-iconos.js"></script>
 <script src="../suite-ui.js"></script>
 <script src="../suite-nav.js"></script>
+<script src="../hoy/hoy-motor.js"></script>
 <style>
   :root{
     /* alias de la calculadora -> paleta compartida (suite-tema.css) */
@@ -215,7 +216,7 @@
   .prev-modo input{margin-top:.2rem;}
   .prev-atajos{display:flex; flex-direction:column; gap:.55rem; margin:.4rem 0 .9rem;}
   .prev-atajos .fila{display:flex; gap:.5rem; align-items:center; flex-wrap:wrap; font-size:.85rem;}
-  .prev-atajos .fila input{flex:1; min-width:120px; max-width:190px;}
+  .prev-atajos .fila input{flex:1; min-width:120px;}
   .prev-meses{display:grid; grid-template-columns:1fr 1fr; gap:.6rem .8rem; margin-bottom:.9rem;}
   .prev-meses label{font-size:.75rem; font-weight:700; color:var(--ink-soft); display:block; margin-bottom:.15rem;}
   @media(max-width:380px){ .prev-meses{grid-template-columns:1fr;} }
@@ -223,9 +224,9 @@
   details.ren-det{margin-top:.8rem;} details.ren-det > summary{cursor:pointer; font-weight:700; font-size:.88rem; padding:.55rem 0; outline:none; color:var(--ink-soft);}
   #criteriosBox details > summary{cursor:pointer; font-weight:800; font-size:1.0rem; outline:none; list-style-position:inside;}
   .chip.aprox{display:inline-block; margin-left:.4rem; padding:.05rem .45rem; border-radius:99px; font-size:.64rem; font-weight:700; background:var(--surface); border:1px solid var(--line); color:var(--ink-soft); vertical-align:middle;}
-  .doc-fila{display:flex; gap:.6rem; align-items:flex-start; padding:.55rem 0; border-bottom:1px solid var(--line);} .doc-fila input{width:22px; height:22px; margin-top:.1rem; flex:0 0 auto;} .doc-fila b{font-size:.86rem;} .doc-fila small{display:block; font-size:.74rem; color:var(--ink-soft); line-height:1.4;}
+  .doc-fila{display:flex; gap:.6rem; align-items:flex-start; padding:.55rem 0; border-bottom:1px solid var(--line);} .doc-fila input{width:22px; height:22px; margin-top:.1rem; flex:0 0 auto;} .doc-fila b{font-size:.86rem;} .doc-fila small{display:block; font-size:12.5px; font-weight:400; color:var(--ink-soft); line-height:1.4; margin-top:2px;} .doc-fila:last-child{border-bottom:0;}
   /* ---- resumen para el contador ---- */
-  #contadorModal .mg-box{max-width:560px; max-height:88vh; overflow-y:auto;}
+  #contadorModal .mg-box{max-width:560px;} .mg-box{max-height:90%; overflow-y:auto; overscroll-behavior:contain;}
   .ct-sec{font-weight:800; font-size:.9rem; margin:1rem 0 .15rem;}
   .ct-tabla{width:100%; border-collapse:collapse; font-size:.84rem;}
   .ct-tabla td{padding:.42rem 0; border-bottom:1px solid var(--line); vertical-align:top;}
@@ -242,7 +243,7 @@
   /* ---- salario -> gestor, renta, toast ---- */
   .mg-overlay{position:fixed; inset:0; background:rgba(0,0,0,.5); z-index:100; display:flex; align-items:center; justify-content:center; padding:16px;}
   .mg-overlay[hidden]{display:none;}
-  .mg-box{width:100%; max-width:420px; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:1.2rem; box-shadow:0 12px 40px rgba(0,0,0,.35);}
+  .mg-box{width:100%; max-width:520px; background:var(--bg); border:1px solid var(--border); border-radius:var(--radius); padding:1.2rem; box-shadow:0 12px 40px rgba(0,0,0,.35);}
   @media(max-width:640px){ .mg-overlay{align-items:flex-end; padding:0;} .mg-box{border-radius:20px 20px 0 0; padding-bottom:calc(1.2rem + env(safe-area-inset-bottom,0px)); animation:subirCalc .22s ease-out;} .mg-box::before{content:''; display:block; width:40px; height:4px; border-radius:2px; background:var(--border); margin:-4px auto 12px;} }
   @keyframes subirCalc{from{transform:translateY(28px); opacity:0;} to{transform:none; opacity:1;}}
   .mg-box h3{margin:0 0 .4rem; font-size:1.05rem;}
@@ -315,6 +316,56 @@
   .renta-check li.ok::before{content:'✓'; color:var(--accent-dark);}
   .renta-check li.pend::before{content:'•'; color:var(--necesito); font-size:1.2rem; line-height:1;}
   .renta-check li.info::before{content:'…'; color:var(--ink-soft);}
+  /* ================= v47: el mismo diseño de Hoy y de Gastos ================= */
+  main{padding:10px 16px 36px;}
+  .card{padding:18px; margin-bottom:14px; border-color:transparent; box-shadow:none;}
+  .card h2{font-size:15.5px; margin:0 0 10px; letter-spacing:-.005em;}
+  #sec-resultado{background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 16%,var(--surface)),var(--surface) 62%); border:1px solid color-mix(in srgb,var(--accent) 28%,var(--border));}
+  #sec-resultado>h2{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap;}
+  .hero-neto, .hero-neto.previo{background:none; color:var(--text); border:0; border-radius:0; padding:0; margin:0 0 6px;}
+  .hero-neto .lbl{font-size:13px; font-weight:600; color:var(--text-dim); opacity:1;}
+  .hero-neto .big, .hero-neto.previo .big{font-size:40px; font-weight:700; letter-spacing:-.025em; margin:4px 0 8px; line-height:1.1;}
+  .hero-neto .sub{font-size:12.5px; color:var(--text-dim); opacity:1; margin-top:4px; line-height:1.45;}
+  input[type=number], input[type=text], input[type=date], input[type=time], select{background:var(--surface-2); border:1px solid var(--border); border-radius:var(--radius-sm); padding:11px 12px; font-size:15px; min-height:46px; font-family:inherit;}
+  label{font-size:12.5px; margin-bottom:6px;} .hint{font-size:12.5px; line-height:1.5;} .field{margin-bottom:12px;}
+  .check-row{min-height:44px; gap:10px; margin-top:0; cursor:pointer;} .check-row input{width:20px; height:20px; min-height:0; flex:0 0 auto;} .check-row>span{font-size:14px !important; line-height:1.4;}
+  button.primary, button.ghost{min-height:44px; padding:10px 14px; border-radius:var(--radius-sm); font-size:14px !important; font-weight:600;}
+  button.ghost, .toolbar button{background:var(--surface-2); color:var(--text); border:1px solid var(--border);}
+  .toolbar button{border-radius:99px; min-height:40px; font-size:13px;}
+  .bnav{width:calc(100% - 32px); max-width:calc(var(--col) - 32px); margin:10px auto 2px; padding:3px; gap:2px; background:var(--surface-2); border-radius:12px;}
+  .bnav button{flex:1 1 auto; border-radius:9px; padding:0 4px; font-size:12.5px;}
+  .bnav button[aria-current="page"]{background:var(--surface); color:var(--text); box-shadow:0 1px 4px rgba(0,0,0,.14);}
+  .s-header .mes-bar{position:static; margin:0 0 0 -10px; gap:0;} .s-header .mes-nav{width:40px; border:0; background:none; color:var(--text-dim);} .s-header .mes-actual{flex:0 1 auto; border:0; background:none; font-size:17px; padding:0 2px; letter-spacing:-.01em; white-space:nowrap;}
+  .s-header .mes-pop{top:calc(100% + 1px); left:10px; right:10px; max-width:440px; margin:0 auto;} .s-header .mes-pop .mes-nav{border:1px solid var(--line); background:var(--surface);}
+  .s-header .s-header-in{justify-content:space-between;}
+  /* menos cajas dentro de cajas */
+  .panel-soft{background:none; border:0; border-top:1px solid var(--border); border-radius:0; padding:14px 0 0;}
+  .info-banner{background:var(--surface-2); border:0; border-radius:12px; padding:12px 14px !important; font-size:13px; line-height:1.5;} .warn-banner{border-radius:12px; font-size:13px; line-height:1.5;}
+  .aviso-ley{border-radius:12px; font-size:13.5px; margin:12px 0 18px;}
+  .dl-r{display:flex; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid var(--border);} .dl-r>div{flex:1; min-width:0;} .dl-r b{font-size:14px; font-weight:600;} .dl-r span{display:block; font-size:12.5px; color:var(--text-dim);} .dl-r .mono{font-family:var(--font-display); font-weight:700; white-space:nowrap;} .dl-t{display:flex; justify-content:space-between; gap:10px; padding:12px 0 4px; font-size:14px; font-weight:700;} .dl-t small{display:block; font-size:12.5px; font-weight:400; color:var(--text-dim);} .dl-x{width:40px; height:40px; border:0; border-radius:10px; background:none; color:var(--text-dim); display:inline-flex; align-items:center; justify-content:center; cursor:pointer;} .mg-box .rap-h input{width:100%;}
+  /* una sola flecha para abrir y cerrar */
+  #scroller details>summary{list-style:none; cursor:pointer; display:flex; align-items:center; gap:10px; min-height:44px; outline-offset:2px;} #scroller details>summary::-webkit-details-marker{display:none;}
+  #scroller details>summary::after{content:''; float:none; flex:0 0 auto; width:8px; height:8px; margin-left:auto; border-right:2px solid var(--text-faint); border-bottom:2px solid var(--text-faint); transform:rotate(45deg) translate(-2px,-2px); transition:transform .18s;}
+  #scroller details[open]>summary::after{content:''; transform:rotate(-135deg) translate(-3px,-3px);}
+  details.presets-edit{margin:12px 0 0; border-top:1px solid var(--border);} details.presets-edit summary, .sum-toggle, footer summary{color:var(--text) !important; font-size:14px !important; font-weight:600;}
+  .card h2.sec-head{display:flex; align-items:center; gap:10px; min-height:32px; margin:0 !important;} .sec-head .arrow{float:none; flex:0 0 auto; width:8px; height:8px; margin-left:auto; border-right:2px solid var(--text-faint); border-bottom:2px solid var(--text-faint); transform:rotate(45deg) translate(-2px,-2px); transition:transform .18s;}
+  .sec-b{flex:1; display:flex; align-items:center; gap:10px; min-height:32px;} .card h2.sec-head.abierta{margin-bottom:12px !important;} .sec-head.abierta .arrow{transform:rotate(-135deg) translate(-3px,-3px);}
+  footer{padding:0 16px 24px;} footer>div{background:var(--surface); border-radius:var(--radius); padding:6px 18px;}
+  /* calendario como el de Hoy: domingos y festivos en rojo */
+  .cal-grid{gap:4px;} .cal-dow{font-size:11.5px; font-weight:600;}
+  .cal-day{border:1.5px solid transparent; border-radius:10px; background:var(--surface-2); font-size:14px; gap:1px;} .cal-day .num{font-weight:600;}
+  .cal-day.sunday, .cal-day.festivo{background:var(--surface-2); border-color:transparent;} .cal-day.sunday .num, .cal-day.festivo .num{color:var(--danger);}
+  .cal-day.hoy{border-color:var(--text);} .cal-day.hoy .num{background:none; color:inherit; min-width:0; height:auto;} .cal-day.hoy.sunday .num, .cal-day.hoy.festivo .num{color:var(--danger);}
+  .cal-day.worked{box-shadow:none; background:color-mix(in srgb,var(--shift-color) 24%,var(--surface));} .cal-day.worked::after{top:4px; right:4px; width:6px; height:6px;}
+  .cal-day .hrs{font-size:10.5px !important; color:var(--text);} .cal-day.selected{outline:2px solid var(--accent);}
+  .day-editor{border:0; border-top:1px solid var(--border); border-radius:0; background:none; padding:14px 0 0;} .day-editor h3{font-size:15px;}
+  .legend{font-size:12.5px;} .weekly-table, .days-list{font-size:13.5px;} .days-list th, .weekly-table th{font-size:12px;}
+  .rap-g{display:grid; grid-template-columns:1fr 1fr; gap:8px;} .rap-g button{display:flex; align-items:center; gap:10px; min-height:52px; padding:8px 12px; border:1px solid var(--border); border-radius:14px; background:var(--surface-2); color:var(--text); font:inherit; font-size:13.5px; font-weight:600; text-align:left; line-height:1.25; cursor:pointer;} .rap-g svg{color:var(--accent);}
+  .rap-h{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px;} .rap-r{margin-top:14px; padding:12px 14px; border-radius:12px; background:var(--surface-2); font-size:13.5px; line-height:1.5;} .rap-v{font-size:15px;} .rap-v b{font-size:20px;} .rap-v small{display:block; color:var(--text-dim); font-size:12px;} .rap-d{display:flex; justify-content:space-between; gap:10px; padding-top:6px; color:var(--text-dim);} .rap-r .hint{margin:6px 0 0;}
+  .rf{display:flex; align-items:center; gap:12px; padding:12px 0 2px; margin:4px 0; border-top:1px solid var(--border);} .rf + .rf{margin-top:12px;} .rf>div{flex:1; min-width:0;} .rf b{display:block; font-size:14px;} .rf span{font-size:12.5px; color:var(--text-dim);} .rf input{width:64px !important; text-align:center; font-weight:700; font-size:17px !important;}
+  #sec-renta .s-seg>button{font-size:14px; padding:8px 4px; line-height:1.25;} #sec-renta .s-seg small{display:block; font-size:11.5px; font-weight:500; color:var(--text-dim);}
+  .renta-banner{border-radius:14px;} .renta-banner.falta{background:var(--surface-2); border-color:transparent;}
+  @media(max-width:380px){ .hero-neto .big{font-size:34px;} .bnav button{font-size:12px; padding:0 2px;} }
 </style>
 </head>
 <body>
@@ -323,11 +374,20 @@
 <header class="s-header">
   <div class="s-header-in">
     <div style="display:flex; align-items:center; gap:10px; min-width:0;">
-    <div>
+    <div id="tituloBox">
       <h1 class="s-title">Sueldo <span id="anioTitulo"></span></h1>
       <p class="s-sub" id="heroTextEmpleado">Neto, prestaciones y renta</p>
       <p class="s-sub" id="heroTextContratista" style="display:none;">Prestación de servicios: aportes y retención</p>
     </div>
+  <div class="mes-bar" id="mesBar">
+    <button type="button" class="mes-nav" id="mesPrev" aria-label="Mes anterior"></button>
+    <button type="button" class="mes-actual" id="mesActual" aria-haspopup="true" aria-expanded="false" aria-controls="mesPop"><span id="mesActualTxt"></span><span class="chip ok" id="mesVerif" hidden>✓</span><span class="mes-chev" id="mesChev"></span></button>
+    <button type="button" class="mes-nav" id="mesNext" aria-label="Mes siguiente"></button>
+    <div class="mes-pop" id="mesPop" hidden>
+      <div class="mes-pop-anio"><button type="button" class="mes-nav" id="popAnioPrev" aria-label="Año anterior"></button><strong id="popAnio"></strong><button type="button" class="mes-nav" id="popAnioNext" aria-label="Año siguiente"></button></div>
+      <div class="mes-grid" id="mesGrid"></div>
+    </div>
+  </div>
     </div>
     <span id="navSlotR"></span>
   </div>
@@ -339,6 +399,7 @@
   <div id="avisoDatos"></div>
   <div id="modalGestor" class="mg-overlay" hidden></div>
   <div id="modalAumento" class="mg-overlay" hidden></div>
+  <div id="modalRapido" class="mg-overlay" hidden role="dialog" aria-modal="true" aria-label="Anotar horas"></div>
   <div id="asistente" class="mg-overlay" hidden role="dialog" aria-modal="true" aria-label="Asistente de inicio"></div>
   <div id="toastCalc" class="toast-calc" hidden></div>
   <div class="sticky-neto" id="stickyNeto"><div class="sn-in"><span class="l" id="stickyLbl">Neto</span><span class="v mono" id="stickyVal">$0</span></div></div>
@@ -348,16 +409,6 @@
     <button id="btnTabContratista" onclick="switchMainTab('contratista')">Contratista</button>
   </div>
 
-  <div class="mes-bar" id="mesBar">
-    <button type="button" class="mes-nav" id="mesPrev" aria-label="Mes anterior"></button>
-    <button type="button" class="mes-actual" id="mesActual" aria-haspopup="true" aria-expanded="false" aria-controls="mesPop"><span id="mesActualTxt"></span><span class="chip ok" id="mesVerif" hidden>✓</span><span class="mes-chev" id="mesChev"></span></button>
-    <button type="button" class="mes-nav" id="mesNext" aria-label="Mes siguiente"></button>
-    <div class="mes-pop" id="mesPop" hidden>
-      <div class="mes-pop-anio"><button type="button" class="mes-nav" id="popAnioPrev" aria-label="Año anterior"></button><strong id="popAnio"></strong><button type="button" class="mes-nav" id="popAnioNext" aria-label="Año siguiente"></button></div>
-      <div class="mes-grid" id="mesGrid"></div>
-    </div>
-  </div>
-
   <!-- ================= VISTA: CONTRATISTA ================= -->
   <div id="viewContratista" style="display:none;">
 
@@ -365,7 +416,7 @@
       <h2>Tu contrato de prestación de servicios</h2>
       <div class="grid2">
         <div class="field">
-          <label for="valorContrato">Valor mensual del contrato (COP)</label>
+          <label for="valorContrato">Valor mensual del contrato</label>
           <input type="text" inputmode="numeric" id="valorContrato" value="1.750.905">
           <div class="hint">El valor bruto que te pagan cada mes, sin incluir IVA.</div>
         </div>
@@ -373,15 +424,15 @@
           <label for="retefuenteTipo">Retención en la fuente</label>
           <select id="retefuenteTipo">
             <option value="tabla">Tabla del art. 383: no tengo 2 o más trabajadores (lo más común)</option>
-            <option value="0.11">Honorarios con 2 o más trabajadores · no declarante (11%)</option>
-            <option value="0.10">Honorarios con 2 o más trabajadores · declarante (10%)</option>
-            <option value="0.06">Servicios generales (manual/técnico) · no declarante (6%)</option>
-            <option value="0.04">Servicios generales (manual/técnico) · declarante (4%)</option>
+            <option value="0.11">Honorarios con 2 o más trabajadores · no declarante (11 %)</option>
+            <option value="0.10">Honorarios con 2 o más trabajadores · declarante (10 %)</option>
+            <option value="0.06">Servicios generales (manual/técnico) · no declarante (6 %)</option>
+            <option value="0.04">Servicios generales (manual/técnico) · declarante (4 %)</option>
             <option value="custom">Personalizado (Monto exacto en pesos)</option>
-            <option value="0">No aplica / No me retienen (0%)</option>
+            <option value="0">No aplica / No me retienen (0 %)</option>
           </select>
           <div id="retefuenteCustomContainer" style="display:none; margin-top:.6rem;">
-            <label for="retefuenteCustomValor">Monto mensual exacto de retención (COP)</label>
+            <label for="retefuenteCustomValor">Monto mensual exacto de retención</label>
             <input type="text" inputmode="numeric" id="retefuenteCustomValor" value="0">
             <div class="hint">Escribe exactamente cuánto te descuentan de retención en la fuente al mes.</div>
           </div>
@@ -405,22 +456,22 @@
           </div>
           <div id="arlFields" style="display:none; margin-top:.5rem;">
             <select id="nivelARL">
-              <option value="0.00522">Riesgo I - Oficinas, finanzas, educación (0.522%)</option>
-              <option value="0.01044">Riesgo II - Manufactura, agricultura (1.044%)</option>
-              <option value="0.02436">Riesgo III - Procesos industriales (2.436%)</option>
-              <option value="0.04350">Riesgo IV - Transporte, aceites (4.350%)</option>
-              <option value="0.06960">Riesgo V - Construcción, minería, bomberos (6.960%)</option>
+              <option value="0.00522">Riesgo I - Oficinas, finanzas, educación (0,522 %)</option>
+              <option value="0.01044">Riesgo II - Manufactura, agricultura (1,044 %)</option>
+              <option value="0.02436">Riesgo III - Procesos industriales (2,436 %)</option>
+              <option value="0.04350">Riesgo IV - Transporte, aceites (4,35 %)</option>
+              <option value="0.06960">Riesgo V - Construcción, minería, bomberos (6,96 %)</option>
             </select>
             <div id="arlNotaIVV" class="warn-banner" style="display:none; margin-top:.5rem;">En Riesgo IV y V, por ley (Decreto 723 de 2013) la ARL la paga el contratante. Deja esta casilla marcada solo si en tu contrato <strong>tú</strong> asumes ese costo.</div>
             <details class="info-banner" style="margin-top:.5rem; padding:.5rem .8rem;">
               <summary style="cursor:pointer; font-weight:600; outline:none;">¿Cómo sé qué nivel de riesgo soy?</summary>
               <div style="margin-top:.6rem; font-size:.8rem; line-height:1.5;">
                 <ul style="margin-top:0; padding-left:1.2rem; margin-bottom:.5rem;">
-                  <li><strong>Riesgo I (0.522%):</strong> oficina, consultoría, profesores, comercio, software <em>(el más común en profesionales)</em>.</li>
-                  <li><strong>Riesgo II (1.044%):</strong> manufactura ligera, labores agrícolas básicas.</li>
-                  <li><strong>Riesgo III (2.436%):</strong> procesos industriales, talleres de mecánica.</li>
-                  <li><strong>Riesgo IV (4.350%):</strong> transporte, aseo, seguridad privada.</li>
-                  <li><strong>Riesgo V (6.960%):</strong> construcción, minería, trabajo en alturas.</li>
+                  <li><strong>Riesgo I (0,522 %):</strong> oficina, consultoría, profesores, comercio, software <em>(el más común en profesionales)</em>.</li>
+                  <li><strong>Riesgo II (1,044 %):</strong> manufactura ligera, labores agrícolas básicas.</li>
+                  <li><strong>Riesgo III (2,436 %):</strong> procesos industriales, talleres de mecánica.</li>
+                  <li><strong>Riesgo IV (4,35 %):</strong> transporte, aseo, seguridad privada.</li>
+                  <li><strong>Riesgo V (6,96 %):</strong> construcción, minería, trabajo en alturas.</li>
                 </ul>
                 <p style="margin-bottom:0;">Las clases I a III las paga el contratista en contratos de más de un mes; en IV y V las paga el contratante, salvo que tu contrato diga otra cosa.</p>
               </div>
@@ -435,14 +486,14 @@
           <div id="ccfFields" style="display:none; margin-top:.5rem;">
             <label for="ccfRateSelect">Tarifa voluntaria de aporte sobre el IBC</label>
             <select id="ccfRateSelect">
-              <option value="0.02">2.0% (Tarifa estándar completa)</option>
-              <option value="0.01">1.0% (Tarifa intermedia)</option>
-              <option value="0.006">0.6% (Tarifa mínima especial)</option>
+              <option value="0.02">2 % (Tarifa estándar completa)</option>
+              <option value="0.01">1 % (Tarifa intermedia)</option>
+              <option value="0.006">0,6 % (Tarifa mínima especial)</option>
               <option value="custom">Otra tarifa personalizada (%)</option>
             </select>
             <div id="ccfCustomContainer" style="display:none; margin-top:.4rem;">
               <input type="number" id="ccfCustomValor" value="2" min="0.1" max="4" step="0.1" placeholder="Ej: 1.5">
-              <div class="hint">Escribe el porcentaje exacto (ej: 0.8 para 0.8%).</div>
+              <div class="hint">Escribe el porcentaje exacto (ej: 0.8 para 0,8 %).</div>
             </div>
             <div class="hint" style="margin-top:.4rem;">Aporte voluntario de independientes para acceder a subsidios, turismo y recreación.</div>
           </div>
@@ -463,9 +514,9 @@
     </section>
 
     <section class="card" data-vista="resumen">
-      <h2>Aportes a seguridad social (los asume 100% el contratista)</h2>
+      <h2>Aportes a seguridad social (los asume 100 % el contratista)</h2>
       <p class="hint" style="margin-top:.4rem; margin-bottom:.9rem;">
-        La base de cotización (IBC) es el 40% del valor mensual del contrato. Nunca puede ser menor a 1 SMLMV (<span data-cfg="smlmv"></span>) ni mayor a 25 SMLMV. Con IBC desde 4 SMLMV se suma el Fondo de Solidaridad Pensional (si estás pensionado por vejez no pagas pensión ni ese fondo, solo salud).
+        La base de cotización (IBC) es el 40 % del valor mensual del contrato. Nunca puede ser menor a 1 SMLMV (<span data-cfg="smlmv"></span>) ni mayor a 25 SMLMV. Con IBC desde 4 SMLMV se suma el Fondo de Solidaridad Pensional (si estás pensionado por vejez no pagas pensión ni ese fondo, solo salud).
       </p>
       <table class="summary" id="ibcTableContratista"></table>
     </section>
@@ -489,23 +540,23 @@
       <div id="flujoBox" class="flujo"></div>
       <details><summary class="sum-toggle">Ver el desglose en tabla</summary><table class="summary" id="summaryTable"></table></details>
       <div id="eneroInteresesContainer" class="panel-soft" style="display:none; margin-top:1rem;">
-        <label for="interesesCesantiasEnero">Intereses sobre cesantías pagados por la empresa en enero (COP)</label>
+        <label for="interesesCesantiasEnero">Intereses sobre cesantías pagados por la empresa en enero</label>
         <input type="text" inputmode="numeric" id="interesesCesantiasEnero" value="0">
-        <div class="hint">Si trabajaste el año anterior en la misma empresa, escribe el valor exacto del 12% que te pagaron este mes. Si eres empleado nuevo o retiraste cesantías, déjalo en 0.</div>
+        <div class="hint">Si trabajaste el año anterior en la misma empresa, escribe el valor exacto del 12 % que te pagaron este mes. Si eres empleado nuevo o retiraste cesantías, déjalo en 0.</div>
       </div>
       <div id="notaMesEspecial" style="margin-top:.8rem;"></div>
       <div id="previoAviso" class="panel-soft" style="display:none; margin-top:1rem;"></div>
       <div class="row-actions" style="margin-top:.8rem;"><button class="ghost" type="button" id="btnComparar">Comparar con mi desprendible</button></div>
 
       <div id="verifBanco" class="panel-soft" style="margin-top:1rem;">
-        <div style="font-weight:700; font-size:.92rem; margin-bottom:.4rem;">🏦 Verificación bancaria — <span id="verifBancoMes"></span></div>
-        <div class="hint" style="margin-bottom:.7rem;">Valor calculado por la app: <strong id="verifBancoEsperado" class="mono"></strong>. ¿Llegó exacto a tu cuenta?</div>
+        <div style="font-weight:700; font-size:.92rem; margin-bottom:.4rem;">¿Cuánto te llegó en <span id="verifBancoMes"></span>?</div>
+        <div class="hint" style="margin-bottom:.7rem;">Calculé <strong id="verifBancoEsperado" class="mono"></strong>. Si me dices cuánto llegó de verdad, uso ese valor en todo.</div>
         <div class="row-actions" style="margin-top:0;">
           <button class="primary" type="button" onclick="bancoLlegoExacto()">Sí, llegó exacto</button>
           <button class="ghost" type="button" onclick="bancoMostrarInput()">No, llegó otro valor</button>
         </div>
         <div id="verifBancoInputBox" style="display:none; margin-top:.8rem;">
-          <label for="verifBancoReal">Monto real que llegó al banco (COP)</label>
+          <label for="verifBancoReal">Monto real que llegó al banco</label>
           <input type="text" inputmode="numeric" id="verifBancoReal" value="" oninput="bancoFormatInput(this)">
           <div class="row-actions"><button class="primary" type="button" onclick="bancoGuardarReal()">Guardar monto real</button></div>
         </div>
@@ -513,17 +564,13 @@
       </div>
     </section>
 
+        <section class="card" data-vista="calendario" id="sec-rapido">
+      <h2>¿Qué hiciste distinto?</h2>
+      <p class="hint" style="margin:0 0 12px;">Tu salario ya cubre los días normales. Anota solo lo que suma y te digo cuánto vale.</p>
+      <div class="rap-g" id="rapG"></div>
+    </section>
         <section class="card" data-vista="calendario" id="sec-calendario">
-      <h2>Marca las excepciones en tu calendario</h2>
-      <p class="hint" style="margin-top:-.6rem; margin-bottom:.8rem;">No marques cada día normal: tu salario fijo ya los cubre. Marca solo los días que suman algo extra (turno distinto, festivo trabajado, horas extra) o que quieras registrar (vacaciones).</p>
-
-      <details class="presets-edit">
-        <summary>Turnos base: editar, eliminar o crear (color, horario)</summary>
-        <div id="turnosManager"></div>
-        <div class="row-actions"><button class="ghost" type="button" id="btnAddTurno">+ Agregar turno base</button></div>
-      </details>
-
-
+      <h2>Tu calendario</h2>
       <div class="toolbar">
         <button type="button" id="btnMulti" onclick="toggleMultiMode()">Seleccionar varios días</button>
       </div>
@@ -614,13 +661,15 @@
 
       <div id="weeklyHours" class="weekly-table"></div>
       <div class="days-list" id="daysList"></div>
+      <details class="presets-edit">
+        <summary>Mis turnos (horario y color)</summary>
+        <div id="turnosManager"></div>
+        <div class="row-actions"><button class="ghost" type="button" id="btnAddTurno">+ Agregar turno</button></div>
+      </details>
     </section>
 
         <section class="card" data-vista="calendario" id="sec-comisiones">
-      <h2>Comisiones y bonos por ventas (<span id="comisionMesLabel"></span>)</h2>
-      <p class="hint" style="margin-top:.4rem; margin-bottom:.9rem;">
-        Las comisiones pertenecen al mes seleccionado en el calendario.
-      </p>
+      <h2>Comisiones y bonos de <span id="comisionMesLabel"></span></h2>
       <div class="check-row" style="margin-bottom:.8rem;">
         <input type="checkbox" id="tieneComisiones">
         <span style="font-size:.85rem; font-weight:600;">En <span id="comisionMesLabelCheck"></span> recibí comisiones o bonos habituales</span>
@@ -640,7 +689,7 @@
       <p class="hint" id="modoHint" hidden></p>
       <div class="grid2">
         <div class="field">
-          <label for="salarioBase">Salario mensual actual (COP)</label>
+          <label for="salarioBase">Salario mensual actual</label>
           <input type="text" inputmode="numeric" id="salarioBase" value="1.750.905">
           <div class="hint">Es tu sueldo fijo: se paga completo todos los meses (incluidos fines de semana). Solo sube si trabajas de noche, en festivo/domingo o haces horas extra. Si te subieron el sueldo, usa «Registrar aumento o ascenso»: así los meses anteriores conservan el salario de antes.</div>
         </div>
@@ -696,7 +745,7 @@
         <div class="field" data-adv style="grid-column: 1 / -1; margin-top:.4rem;">
           <div class="check-row">
             <input type="checkbox" id="pagaCajaEmpresa">
-            <span style="font-size:.85rem; font-weight:600;">Mi empresa paga Caja de Compensación (aporte patronal del 4%)</span>
+            <span style="font-size:.85rem; font-weight:600;">Mi empresa paga Caja de Compensación (aporte patronal del 4 %)</span>
           </div>
           <div class="hint">Es obligación del empleador (no te lo descuentan). Al marcarlo se muestra como beneficio aportado por la empresa.</div>
         </div>
@@ -709,9 +758,9 @@
           <div id="corteBox" style="margin-top:.6rem;">
             <label for="corteTipo">Corte de novedades</label>
             <select id="corteTipo">
-              <option value="">Sin corte: todo lo del mes se paga el mes siguiente</option>
+              <option value="">Sin corte: todo se paga el mes siguiente</option>
               <option value="dia">Un día fijo del mes (ej.: el 20)</option>
-              <option value="semana">Un día de la semana que cambia cada mes (ej.: el penúltimo viernes)</option>
+              <option value="semana">Un día de la semana</option>
             </select>
             <div id="corteDiaBox" style="margin-top:.5rem;"><label for="corteNov">Día del mes</label><input type="number" id="corteNov" min="1" max="30" inputmode="numeric" placeholder="Ej.: 20" style="max-width:9rem;"></div>
             <div id="corteSemBox" style="margin-top:.5rem;">
@@ -727,16 +776,16 @@
         </div>
         <div class="field panel-soft" id="integralBox" style="grid-column: 1 / -1; margin-top:.4rem; display:none;">
           <div class="check-row"><input type="checkbox" id="salarioIntegral"><span style="font-size:.85rem; font-weight:600;">Mi salario es integral</span></div>
-          <div class="hint" style="margin-top:.3rem;">Desde 13 salarios mínimos. Ya incluye las prestaciones y los recargos: no hay auxilio de transporte, prima, cesantías ni intereses, y los aportes se calculan sobre el 70% del salario.</div>
+          <div class="hint" style="margin-top:.3rem;">Desde 13 salarios mínimos. Ya incluye las prestaciones y los recargos: no hay auxilio de transporte, prima, cesantías ni intereses, y los aportes se calculan sobre el 70 % del salario.</div>
         </div>
         <div class="field" data-adv style="grid-column: 1 / -1; margin-top:.4rem;">
           <label for="aporteVol">Aporte voluntario (AFC o pensión voluntaria)</label>
           <div style="display:flex; gap:.5rem;"><select id="aporteVolTipo" aria-label="Tipo de aporte voluntario" style="max-width:9.5rem;"><option value="monto">En pesos</option><option value="pct">% del salario</option></select><input type="text" inputmode="decimal" id="aporteVol" value="0" placeholder="0"></div>
-          <div class="hint">Se descuenta de tu neto y baja la base de la retención (hasta el 30% del ingreso y dentro del tope global de 40% / <span data-cfg="topeGlobalUVT"></span>).</div>
+          <div class="hint">Se descuenta de tu neto y baja la base de la retención (hasta el 30 % del ingreso y dentro del tope global de 40 % / <span data-cfg="topeGlobalUVT"></span>).</div>
         </div>
         <div class="field" data-adv style="grid-column: 1 / -1; margin-top:.4rem;">
           <label for="procRetencion">¿Cómo te calcula la retención tu empresa?</label>
-          <select id="procRetencion"><option value="1">Con la tabla de cada mes (procedimiento 1) — lo más común</option><option value="2">Con un porcentaje fijo del desprendible (procedimiento 2)</option></select>
+          <select id="procRetencion"><option value="1">Con la tabla de cada mes (lo común)</option><option value="2">Con un porcentaje fijo (procedimiento 2)</option></select>
           <div id="retPctBox" style="display:none; margin-top:.5rem;"><label for="retencionPct">Porcentaje de retención de tu desprendible (%)</label><input type="text" inputmode="decimal" id="retencionPct" value="0"><div class="hint">Si cada mes te descuentan el mismo %, tu empresa usa el procedimiento 2. Escríbelo como aparece (ej: 6,5).</div></div>
         </div>
       </div>
@@ -755,13 +804,13 @@
             <span style="font-size:.85rem; font-weight:600;">Pago crédito hipotecario/leasing</span>
           </div>
           <div id="viviendaFields" style="display:none; margin-top:.5rem;">
-            <label for="interesesVivienda">Intereses que pagas al mes (COP)</label>
+            <label for="interesesVivienda">Intereses que pagas al mes</label>
             <input type="text" inputmode="numeric" id="interesesVivienda" value="0">
             <div class="hint">Solo los intereses. Tope: 100 UVT/mes (<span data-cfg="tope100"></span>).</div>
           <div class="check-row" style="margin-top:.55rem;"><input type="checkbox" id="aplicaVivienda" checked><span style="font-size:.82rem;">Mi empresa ya me lo aplica en la retención</span></div>
         <label for="viviendaDesde" style="margin-top:.55rem;">¿Desde qué mes pagas estos intereses?</label><select id="viviendaDesde"><option value="">Desde el inicio del año</option><option value="1">Enero</option><option value="2">Febrero</option><option value="3">Marzo</option><option value="4">Abril</option><option value="5">Mayo</option><option value="6">Junio</option><option value="7">Julio</option><option value="8">Agosto</option><option value="9">Septiembre</option><option value="10">Octubre</option><option value="11">Noviembre</option><option value="12">Diciembre</option></select>
         <label for="viviendaAntes" style="margin-top:.5rem;">Intereses que pagaste este año antes de registrar la deuda (opcional)</label><input type="text" inputmode="numeric" id="viviendaAntes" value="0">
-        <div class="hint">Están en tu extracto («Intereses corrientes») o en el certificado anual del banco. Se suman a los que ya registró el gestor.</div>
+        <div class="hint">Están en tu extracto («Intereses corrientes») o en el certificado anual del banco. Se suman a los de tus deudas en Cuentas.</div>
         <div id="viviendaGestor" style="display:none; margin-top:.5rem;"><button type="button" class="ghost" id="viviendaTraer" style="width:100%; min-height:44px;"></button></div>
           </div>
         </div>
@@ -771,7 +820,7 @@
             <span style="font-size:.85rem; font-weight:600;">Pago medicina prepagada</span>
           </div>
           <div id="prepagadaFields" style="display:none; margin-top:.5rem;">
-            <label for="pagoPrepagada">Cuánto pagas al mes (COP)</label>
+            <label for="pagoPrepagada">Cuánto pagas al mes</label>
             <input type="text" inputmode="numeric" id="pagoPrepagada" value="0">
         <div class="check-row" style="margin-top:.55rem;"><input type="checkbox" id="aplicaPrepagada" checked><span style="font-size:.82rem;">Mi empresa ya me lo aplica en la retención</span></div>
         <label for="prepagadaDesde" style="margin-top:.55rem;">¿Desde qué mes la pagas?</label><select id="prepagadaDesde"><option value="">Desde el inicio del año</option><option value="1">Enero</option><option value="2">Febrero</option><option value="3">Marzo</option><option value="4">Abril</option><option value="5">Mayo</option><option value="6">Junio</option><option value="7">Julio</option><option value="8">Agosto</option><option value="9">Septiembre</option><option value="10">Octubre</option><option value="11">Noviembre</option><option value="12">Diciembre</option></select>
@@ -785,7 +834,7 @@
           </div>
         <div id="numDependientesRow" style="display:none; margin-top:.55rem;"><label for="numDependientes">¿Cuántos dependientes tienes?</label><select id="numDependientes"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5 o más</option></select></div>
         <div id="aplicaDependientesRow" class="check-row" style="display:none; margin-top:.55rem;"><input type="checkbox" id="aplicaDependientes" checked><span style="font-size:.82rem;">Mi empresa ya me lo aplica en la retención</span></div>
-          <div class="hint" style="margin-top:.4rem;">Deducción del 10% del ingreso, tope 32 UVT/mes (<span data-cfg="tope32"></span>).</div>
+          <div class="hint" style="margin-top:.4rem;">Deducción del 10 % del ingreso, tope 32 UVT/mes (<span data-cfg="tope32"></span>).</div>
         </div>
       </div>
     </section>
@@ -825,8 +874,10 @@
     </details>
 
       <section class="card" data-vista="renta" id="sec-renta">
-    <h2>¿Debo declarar renta el próximo año?</h2>
+    <h2 id="rentaTit"></h2>
+    <div id="rentaAnio"></div>
     <div id="rentaBox"></div>
+    <div id="rentaFecha"></div>
     <div id="criteriosBox"></div>
     <div id="contadorBox"></div>
     <div id="docsBox"></div>
@@ -839,9 +890,6 @@
 <footer>
   <div id="footerEmpleado"><details><summary style="cursor:pointer; font-weight:600; color:var(--teal-dark); margin-bottom:.6rem;">Ver supuestos y normativa</summary><div id="footerEmpleadoBody"></div></details></div>
   <div id="footerContratista" style="display:none;"><details><summary style="cursor:pointer; font-weight:600; color:var(--teal-dark); margin-bottom:.6rem;">Ver supuestos y normativa</summary><div id="footerContratistaBody"></div></details></div>
-  <div style="margin-top:1.5rem; text-align:center; font-weight:600; color:var(--teal-dark); border-top:1px dashed var(--line); padding-top:1rem;">
-    ✨ Creado por Andrés Amézquita
-  </div>
 </footer>
 </div>
 
@@ -857,7 +905,7 @@ const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'
 const isObj = o => o && typeof o==='object' && !Array.isArray(o);
 const cleanText = (v,max) => (typeof v==='string'||typeof v==='number') ? String(v).slice(0,max||80) : '';
 const numOr = (v,d) => { const n=Number(v); return Number.isFinite(n)?n:d; };
-const fmtCOP = n => '$'+Math.round(n||0).toLocaleString('es-CO');
+const fmtCOP = n => { const v = Math.round(n||0); return (v<0?'−':'')+'$'+Math.abs(v).toLocaleString('es-CO'); };
 const pctCO = (x, dec) => (x*100).toFixed(dec).replace('.',',')+' %';   // 1,5 % (coma decimal, como en Colombia)
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/, MONTH_RE = /^\d{4}-\d{2}$/;
 const HM_RE = /^([01]?\d|2[0-3]):([0-5]\d)$/;
@@ -955,8 +1003,9 @@ function festivosDe(y){
   add(sumaDias(p,-3),'Jueves Santo'); add(sumaDias(p,-2),'Viernes Santo'); add(new Date(y,4,1),'Día del Trabajo');
   add(lunesSig(sumaDias(p,39)),'Ascensión'); add(lunesSig(sumaDias(p,60)),'Corpus Christi'); add(lunesSig(sumaDias(p,68)),'Sagrado Corazón');
   add(lunesSig(new Date(y,5,29)),'San Pedro y San Pablo'); add(new Date(y,6,20),'Independencia'); add(new Date(y,7,7),'Batalla de Boyacá');
-  add(lunesSig(new Date(y,7,15)),'Asunción de la Virgen'); add(lunesSig(new Date(y,9,12)),'Día de la Raza');
+  add(lunesSig(new Date(y,7,15)),'Asunción de la Virgen'); add(lunesSig(new Date(y,9,12)),'Día de la Diversidad');
   add(lunesSig(new Date(y,10,1)),'Todos los Santos'); add(lunesSig(new Date(y,10,11)),'Independencia de Cartagena');
+  if(y>=2026) add(lunesSig(new Date(y,6,9)),'Virgen de Chiquinquirá');   // Ley 2578 del 1 de junio de 2026: 9 de julio, trasladable al lunes
   add(new Date(y,11,8),'Inmaculada Concepción'); add(new Date(y,11,25),'Navidad');
   return (_fest[y]=m);
 }
@@ -1122,7 +1171,7 @@ function aplicarConfig(){
   $('salarioIntegral').checked = !!c.salarioIntegral; $('aporteVolTipo').value = c.aporteVolTipo || 'monto'; $('aporteVol').value = c.aporteVol || '0';
   $('procRetencion').value = c.procRetencion || '1'; $('retencionPct').value = c.retencionPct || '0';
   $('vacSaldoIni').value = c.vacSaldoIni || '0'; $('vacCompensadas').value = c.vacCompensadas || '0'; $('sabadoHabil').checked = !!c.sabadoHabil;
-  modo = c.modo || (Object.keys(c).length ? 'avanzado' : 'simple');     // quien ya usaba la app conserva todo; quien llega nuevo ve lo esencial
+  modo = lsRaw('suite_modo') ? (SuiteNav.modo()==='simple' ? 'simple' : 'avanzado') : c.modo || (Object.keys(c).length ? 'avanzado' : 'simple');   // dentro de la suite manda lo elegido en Ajustes en este celular     // quien ya usaba la app conserva todo; quien llega nuevo ve lo esencial
   document.body.classList.toggle('modo-simple', modo==='simple');
 }
 function fmtNumPlain(n){ return Math.round(n).toLocaleString('es-CO'); }
@@ -1309,7 +1358,7 @@ function renderAumentos(){
   const quitar = histSal.map((h,i)=>`<button type="button" class="small-del" data-quitar-aum="${i}">Quitar el ${h.motivo} del ${fechaCorta(diaSiguiente(h.hasta))}</button>`).join('');
   box.innerHTML = `<div class="aum-box"><div class="aum-tit">Tu historial de salario</div>${filas}<div class="aum-quitar">${quitar}</div></div>`;
 }
-window.__cerrarVentana = x=>{ if(x.id==='asistente') cerrarAsistente(); else if(x.id==='modalAumento') cerrarAumento(); else if(x.id==='modalGestor') cerrarModalGestor(); else x.hidden = true; };   // botón Atrás
+window.__cerrarVentana = x=>{ if(x.id==='asistente') cerrarAsistente(); else if(x.id==='modalRapido') cerrarRapido(); else if(x.id==='modalAumento') cerrarAumento(); else if(x.id==='modalGestor') cerrarModalGestor(); else x.hidden = true; };   // botón Atrás
 function cerrarAumento(){ $('modalAumento').hidden = true; $('modalAumento').innerHTML = ''; }
 function abrirAumento(){
   const box = $('modalAumento'), actual = getMoney('salarioBase'), hoy = new Date(), sig = isoDe(new Date(hoy.getFullYear(), hoy.getMonth()+1, 1));
@@ -1318,7 +1367,7 @@ function abrirAumento(){
   box.innerHTML = `<div class="mg-box" role="dialog" aria-modal="true" aria-labelledby="aumT"><h3 id="aumT">Aumento o ascenso</h3>
     <p>Hoy ganas <b>${fmtCOP(actual)}</b>. Los meses anteriores a la fecha que elijas conservan ese salario.</p>
     <div class="modo-switch" role="group" aria-label="Tipo de cambio" style="margin:.2rem 0 .8rem;"><button type="button" data-mot="aumento" aria-pressed="true">Aumento</button><button type="button" data-mot="ascenso" aria-pressed="false">Ascenso</button></div>
-    <div class="field"><label for="aumValor">Nuevo salario mensual (COP)</label><input type="text" inputmode="numeric" id="aumValor" placeholder="Ej: 9.000.000" autocomplete="off"></div>
+    <div class="field"><label for="aumValor">Nuevo salario mensual</label><input type="text" inputmode="numeric" id="aumValor" placeholder="Ej: 9.000.000" autocomplete="off"></div>
     <div class="field"><label for="aumFecha">¿Desde qué fecha rige?</label><input type="date" id="aumFecha" value="${sig}" ${inicio ? `min="${diaSiguiente(inicio)}"` : ''}>
       <div class="hint">Si empezó a mitad de mes, pon el día exacto: ese mes se paga por días con cada salario.</div></div>
     <div id="aumResumen" class="info-banner" style="margin:.2rem 0 0;"></div>
@@ -1468,7 +1517,7 @@ function depurarRetencion(ingreso, aportes, mi, volBase){
   const prepagada = (E.tienePrepagada && E.aplicaPrepagada!==false && mi+1 >= (E.prepagadaDesde||1)) ? Math.min(E.pagoPrepagada, TOPE_PREPAGADA_UVT*UVT) : 0;
   const dependientes = (E.tieneDependientes && E.aplicaDependientes!==false) ? Math.min(0.10*ingreso, TOPE_DEPENDIENTES_UVT*UVT) : 0;
   const ded387 = vivienda+prepagada+dependientes;
-  const volEq = volBase>0 ? Math.min(volBase, 0.30*ingreso, (3800/12)*UVT) : 0;   // renta exenta: máx. 30% del ingreso y 3.800 UVT al año
+  const volEq = volBase>0 ? Math.min(volBase, 0.30*ingreso, (3800/12)*UVT) : 0;   // renta exenta: máx. 30 % del ingreso y 3.800 UVT al año
   const sub2 = Math.max(0, sub1-ded387-volEq);
   const exenta = Math.min(0.25*sub2, (NR.exentaUVT/12)*UVT);
   const topeGlobal = Math.min(0.40*sub1, (NR.globalUVT/12)*UVT);
@@ -1488,7 +1537,7 @@ function retencionPrima(d, prima, mes){
 //  Interfaz
 // ============================================================
 const VISTAS = {
-  empleado:   [['resumen','pie','Resumen'],['calendario','calendar','Calendario'],['contrato','briefcase','Contrato'],['prestaciones','coins','Prestaciones'],['renta','receipt','Renta']],
+  empleado:   [['resumen','pie','Resumen'],['calendario','calendar','Turnos'],['contrato','briefcase','Contrato'],['prestaciones','coins','Prestaciones'],['renta','receipt','Renta']],
   contratista:[['resumen','pie','Resumen'],['contrato','briefcase','Contrato']]
 };
 let vistaActual = 'resumen';
@@ -1501,16 +1550,24 @@ function actualizarSticky(){
   const s = $('stickyNeto'), flota = vistaActual==='resumen' && currentTab==='empleado';
   s.classList.toggle('flotante', flota); s.classList.toggle('oculta', flota && heroVisible);
 }
+// En Renta manda el año que se presenta ahora: de enero a octubre, la del año pasado. Al salir vuelves al mes en que estabas.
+let antesRenta = null;
+function anioDeRenta(v){
+  const h = new Date(), y = h.getFullYear();
+  if(v==='renta' && !antesRenta){ antesRenta = {y:ANIO, m:currentMonth}; if(ANIO===y && h.getMonth()<=9 && ANIOS.includes(y-1)) cambiarAnio(y-1); }
+  else if(v!=='renta' && antesRenta){ const a = antesRenta; antesRenta = null; if(a.y!==ANIO) irAMes(a.y, a.m); }
+}
 function mostrarVista(v, opts){
   const lista = vistasDe(currentTab).map(x=>x[0]);
   if(!lista.includes(v)) v = 'resumen';
-  vistaActual = v;
+  anioDeRenta(v); vistaActual = v;
   const raiz = $(currentTab==='empleado' ? 'viewEmpleado' : 'viewContratista');
   raiz.querySelectorAll(':scope > [data-vista]').forEach(el=>el.classList.toggle('vista-off', el.dataset.vista!==v));
   document.querySelectorAll('#bnav button').forEach(b=>{ if(b.dataset.vista===v) { b.setAttribute('aria-current','page'); const n = $('bnav'); if(n.scrollWidth>n.clientWidth) n.scrollLeft = b.offsetLeft - n.offsetLeft - (n.clientWidth-b.offsetWidth)/2; } else b.removeAttribute('aria-current'); });
   const emp = currentTab==='empleado';
   $('tabsMain').style.display = v==='contrato' ? '' : 'none';   // el tipo de vinculación se elige una vez, en Contrato
-  $('mesBar').style.display = (emp && (v==='resumen' || v==='calendario' || v==='prestaciones')) ? '' : 'none';
+  const conMes = emp && (v==='resumen' || v==='calendario' || v==='prestaciones'); $('mesBar').style.display = conMes ? '' : 'none'; $('tituloBox').hidden = conMes; if(!conMes) abrirPopMes(false);
+  document.querySelector('footer').style.display = v==='contrato' ? '' : 'none';   // la normativa se consulta en Contrato, no al pie de cada pantalla
   $('stickyNeto').style.display = (v==='resumen' || v==='calendario' || v==='contrato') ? '' : 'none';
   actualizarSticky();
   if(!(opts && opts.sinScroll)) irArriba();
@@ -1576,8 +1633,8 @@ function renderTurnosManager(){
     const p = shiftPresets[id], prot = PRESETS_PROTEGIDOS.includes(id);
     return `<div class="turno-card" data-id="${esc(id)}">
       <div class="turno-card-top">
-        <input type="color" value="${esc(p.color)}" data-field="color">
-        <input type="text" value="${esc(p.label)}" maxlength="40" data-field="label">
+        <input type="color" value="${esc(p.color)}" data-field="color" aria-label="Color de ${esc(p.label)}">
+        <input type="text" value="${esc(p.label)}" maxlength="40" data-field="label" aria-label="Nombre del turno">
         ${prot ? '<span class="chip">fijo</span>' : '<button class="small-del" type="button" data-del="1">Eliminar</button>'}
       </div>
       <div class="grid2" style="margin-top:.5rem;">
@@ -1606,8 +1663,7 @@ function deleteTurno(id){
   delete shiftPresets[id]; presetsChanged();   // los días ya guardados conservan su propio "sin pago adicional"
 }
 function renderLegend(){
-  let html = `<span><span class="dot" style="background:color-mix(in srgb,var(--danger) 14%,var(--surface)); border:1px solid var(--danger);"></span> Domingo</span>
-    <span><span class="dot" style="background:color-mix(in srgb,var(--necesito) 18%,var(--surface)); border:1px solid var(--necesito);"></span> Festivo</span>`;
+  let html = `<span><b style="color:var(--danger);">12</b> Domingo o festivo</span>`;
   Object.keys(shiftPresets).forEach(id=>{ const p=shiftPresets[id]; html += `<span><span class="dot" style="background:${esc(p.color)};"></span> ${esc(p.label)}</span>`; });
   $('legend').innerHTML = html;
 }
@@ -1638,9 +1694,10 @@ function renderCalendar(){
     if(wd){ el.classList.add('worked'); el.style.setProperty('--shift-color', (shiftPresets[wd.type]||{}).color || '#1F9D8A'); }
     if(key===selectedKey) el.classList.add('selected');
     if(multiSelected.has(key)) el.classList.add('multiselected');
-    const horas = wd ? (wd.sinPago ? 'sin pago' : `${parseInt(wd.start,10)}–${parseInt(wd.end,10)}`) : '';
-    el.innerHTML = `<span class="num">${d}</span>` + (fest ? `<span class="tag">${esc(fest[2])}</span>` : '') + (horas ? `<span class="hrs">${esc(horas)}</span>` : '');
-    el.setAttribute('aria-label', `${d} de ${MESES[currentMonth]}${fest?', festivo '+fest[2]:(dow===0?', domingo':'')}${wd?(wd.sinPago?', sin pago adicional':', turno '+wd.start+' a '+wd.end):''}`);
+    const hEx = wd && wd.tieneExtra ? ((minDe(wd.extraEnd)-minDe(wd.extraStart)+1440)%1440 || 1440)/60 : 0;
+    const horas = !wd ? '' : wd.sinPago ? (wd.type==='vacaciones' ? 'vacac.' : 'libre') : hEx ? `+${Math.round(hEx*10)/10} h` : `${parseInt(wd.start,10)}–${parseInt(wd.end,10)}`;
+    el.innerHTML = `<span class="num">${d}</span>` + (horas ? `<span class="hrs">${esc(horas)}</span>` : '');
+    el.setAttribute('aria-label', `${d} de ${MESES[currentMonth].toLowerCase()}${fest?', festivo '+fest[2]:(dow===0?', domingo':'')}${wd?(wd.sinPago?', sin pago adicional':', turno '+wd.start+' a '+wd.end):''}`);
     el.setAttribute('aria-pressed', (key===selectedKey || multiSelected.has(key)) ? 'true' : 'false');
     el.onclick = ()=>{ if(multiMode) toggleMultiSelect(key); else selectDay(key,d,fest,dow); };
     grid.appendChild(el);
@@ -1686,7 +1743,7 @@ function aplicarMulti(){
 function selectDay(key,d,fest,dow){
   selectedKey = key; $('dayEditor').style.display = 'block';
   const nombre = ["Domingo","Lunes","Martes","Miércoles","Jueves","Viernes","Sábado"][dow];
-  let titulo = `${nombre} ${d} de ${MESES[currentMonth]}`;
+  let titulo = `${nombre} ${d} de ${MESES[currentMonth].toLowerCase()}`;
   if(fest) titulo += ` — Festivo (${fest[2]})`; else if(dow===0) titulo += ' — Domingo';
   $('dayEditorTitle').textContent = titulo;
   const wd = workdays[key], primero = Object.keys(shiftPresets)[0];
@@ -1716,15 +1773,17 @@ function quickRemove(k){ delete workdays[k]; save(); if(selectedKey===k){ select
 // ---------- Lista de días y avisos ----------
 function renderDaysList(){
   const keys = keysForCurrentMonth(), el = $('daysList');
-  if(!keys.length){ el.innerHTML = '<div class="empty-state">Aún no has marcado excepciones este mes.<br><span style="font-size:.78rem;">Toca un día del calendario para agregar un turno distinto, un festivo trabajado o unas horas extra.</span></div>'; return; }
-  const rows = keys.map(k=>{
-    const day = parseInt(k.slice(8,10),10), dow = new Date(ANIO,currentMonth,day).getDay(), fest = festivoInfo(ANIO,currentMonth+1,day), wd = workdays[k];
-    const label = (shiftPresets[wd.type] || {label:'Personalizado'}).label;
-    let desc = wd.sinPago ? 'sin pago adicional' : wd.start+'–'+wd.end;
-    if(wd.tieneExtra) desc += `<br><span style="color:var(--teal);font-size:.7rem">Extra: ${esc(wd.extraStart)}–${esc(wd.extraEnd)}</span>`;
-    return `<tr><td>${day} ${MESES[currentMonth].slice(0,3)}${fest?' · festivo':(dow===0?' · domingo':'')}</td><td>${esc(label)}</td><td>${desc}</td><td class="num"><button class="small-del" type="button" data-quitar="${esc(k)}">Quitar</button></td></tr>`;
+  if(!keys.length){ el.innerHTML = '<div class="empty-state sin-icono">Nada anotado este mes. Usa los botones de arriba o toca un día del calendario.</div>'; return; }
+  let tot = 0; const meses = {};
+  const filas = keys.map(k=>{
+    const dt = fechaDe(k), fest = festivoInfo(dt.getFullYear(), dt.getMonth()+1, dt.getDate()), wd = workdays[k], p = computeDiaPago(wd, dt, salarioEn(dt), ENT.jornada, ENT.almuerzo), vale = wd.sinPago || !p ? 0 : p.total; tot += vale; if(vale>0.5) meses[mesDePago(dt)] = 1;
+    const h = s => { const [a,b] = s.split(':').map(Number); return `${a%12||12}${b ? ':'+pad(b) : ''} ${a<12?'a. m.':'p. m.'}`; };
+    const que = wd.sinPago ? (wd.type==='vacaciones' ? 'Vacaciones' : 'Permiso o libre') : wd.tieneExtra ? `Extra: ${h(wd.extraStart)} a ${h(wd.extraEnd)}` : `${h(wd.start)} a ${h(wd.end)}`;
+    const nom = (shiftPresets[wd.type]||{}).label;
+    return `<div class="dl-r"><div><b>${['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'][dt.getDay()]} ${dt.getDate()}${fest ? ' · festivo' : ''}</b><span>${esc(que)}${nom && !wd.sinPago ? ' · '+esc(nom) : ''}</span></div>${vale>0.5 ? `<span class="mono" style="color:var(--text); font-size:14px;">+${fmtCOP(vale)}</span>` : ''}<button class="dl-x" type="button" data-quitar="${esc(k)}" aria-label="Quitar lo del día ${dt.getDate()}">${ic('trash',18)}</button></div>`;
   }).join('');
-  el.innerHTML = `<table><thead><tr><th>Día</th><th>Turno</th><th>Horario</th><th></th></tr></thead><tbody>${rows}</tbody></table>`;
+  const ms = Object.keys(meses).map(m=>MESES[+m].toLowerCase());
+  el.innerHTML = filas + (tot>0.5 ? `<div class="dl-t"><span>Suman en total<small>antes de descuentos · llegan con el sueldo de ${ms.join(' y ')}</small></span><span class="mono">${fmtCOP(tot)}</span></div>` : '');
 }
 function renderIngresoWarning(){
   const el = $('ingresoWarning'), s = $('fechaIngreso').value;
@@ -1732,7 +1791,7 @@ function renderIngresoWarning(){
   const antes = Object.keys(workdays).filter(k=>k<s).sort();
   if(!antes.length){ el.innerHTML=''; return; }
   const lista = antes.slice(0,6).map(k=>`${parseInt(k.split('-')[2],10)} ${MESES[parseInt(k.split('-')[1],10)-1].slice(0,3)}`).join(', ');
-  el.innerHTML = `<div class="warn-banner">⚠️ Tienes días marcados antes de tu fecha de ingreso (${esc(s)}): ${esc(lista)}${antes.length>6?'…':''}.</div>`;
+  el.innerHTML = `<div class="warn-banner">Tienes días marcados antes de tu fecha de ingreso (${esc(s)}): ${esc(lista)}${antes.length>6?'…':''}.</div>`;
 }
 function renderWeeklyHours(){
   const E = ENT, weeks = {};
@@ -1750,15 +1809,65 @@ function renderWeeklyHours(){
   const rows = wkKeys.map(wk=>{
     const w = weeks[wk], fin = new Date(w.start); fin.setDate(fin.getDate()+6);
     const lim = tarifasEn(fin).limiteSemanal, horas = Math.round(w.horas*10)/10;
-    const lbl = `Sem. ${w.start.getDate()} al ${fin.getDate()} ${MESES[fin.getMonth()].slice(0,3)}`;
-    return horas>lim ? `<tr class="over"><td>${lbl}</td><td class="num">${horas} h ⚠️ > ${lim}h</td></tr>` : `<tr><td>${lbl}</td><td class="num">${horas} h</td></tr>`;
+    const lbl = `Del ${w.start.getDate()} al ${fin.getDate()} de ${MESES[fin.getMonth()].toLowerCase()}`;
+    return horas>lim ? `<tr class="over"><td>${lbl}</td><td class="num">${horas} h · pasa de ${lim} h</td></tr>` : `<tr><td>${lbl}</td><td class="num">${horas} h</td></tr>`;
   }).join('');
-  el.innerHTML = `<table><thead><tr><th>Horas trabajadas (con calendario) por semana</th><th></th></tr></thead><tbody>${rows}</tbody></table>`;
+  el.innerHTML = `<table><thead><tr><th>Horas anotadas por semana</th><th><span class="sr-only">Horas</span></th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+
+/* ---------- v47: anotar horas en tres toques, viendo cuánto valen ---------- */
+const RAPIDO = {
+  extra:{t:'Horas extra', s:'Las que hiciste además de tu turno normal.', i:'18:00', f:'21:00'},
+  festivo:{t:'Domingo o festivo', s:'El turno que trabajaste ese día.', i:'08:00', f:'17:00'},
+  noche:{t:'Turno de noche', s:'Si pasa de medianoche, la hora final es la del día siguiente.', i:'22:00', f:'06:00'},
+  vacaciones:{t:'Vacaciones o permiso', s:'Esos días no suman recargos.'} };
+const minDe = h => { const [a,b] = String(h).split(':').map(Number); return a*60+b; }, hmDe = m => pad(Math.floor(m/60)%24)+':'+pad(m%60), fechaDe = s => new Date(+s.slice(0,4), +s.slice(5,7)-1, +s.slice(8,10));
+// Arma lo que se guarda en el calendario. Las extras de un día hábil van aparte de tu turno normal; en domingo o festivo, las horas son un turno con recargo.
+function entradaRapida(tipo, iso, ini, fin){
+  const descanso = festivoODomingo(fechaDe(iso)), prev = workdays[iso];
+  if(tipo!=='extra' || descanso) return {type:'personalizado', sinPago:false, start:ini, end:fin, tieneExtra:false, extraStart:'', extraEnd:''};
+  const hay = prev && !prev.sinPago, finN = Math.min(1439, 480+Math.round((ENT.jornada+ENT.almuerzo)*60)), a = minDe(ini); let b = minDe(fin), s = '08:00', e = hmDe(finN); if(b<=a) b += 1440;
+  if(hay){ s = prev.start; e = prev.end; }
+  else if(a<finN && b>480){ if(a>480) e = ini; else if(b<finN) s = fin; else e = '08:01'; }   // el turno normal no se cruza con las extras
+  return {type: hay ? prev.type : 'personalizado', sinPago:false, start:s, end:e, tieneExtra:true, extraStart:ini, extraEnd:fin};
+}
+function mesDePago(dt){ if(!ENT.pagoMesVencido) return dt.getMonth(); const c = corteDe(dt.getFullYear(), dt.getMonth(), ENT); return c!==null && dt.getDate()<=c ? dt.getMonth() : (dt.getMonth()+1)%12; }
+function diasLibres(a, b, tipo){ const l = []; for(let d = fechaDe(a), n=0; isoDe(d)<=b && n<120; d.setDate(d.getDate()+1), n++) if(tipo!=='vacaciones' || diaHabilVac(d)) l.push(isoDe(d)); return l; }
+function cerrarRapido(){ $('modalRapido').hidden = true; $('modalRapido').innerHTML = ''; }
+function abrirRapido(tipo){
+  const C0 = RAPIDO[tipo], h = new Date(), hoy = isoDe(h), enMes = h.getFullYear()===ANIO && h.getMonth()===currentMonth; let dia = enMes ? hoy : `${ANIO}-${pad(currentMonth+1)}-01`;
+  if(tipo==='festivo'){ const d = fechaDe(dia); let n = 0; while(!festivoODomingo(d) && n++<8) d.setDate(d.getDate()-(enMes?1:-1)); dia = isoDe(d); }   // el último domingo o festivo
+  const M = $('modalRapido'), libre = tipo==='vacaciones';
+  M.innerHTML = `<div class="mg-box"><h3>${C0.t}</h3><p>${C0.s}</p>
+    ${libre ? `<div class="s-seg" style="margin-bottom:12px;"><button type="button" data-rt="vacaciones" aria-pressed="true">Vacaciones</button><button type="button" data-rt="permiso" aria-pressed="false">Permiso</button></div><div class="rap-h"><div><label for="raDia">Desde</label><input type="date" id="raDia" value="${dia}"></div><div><label for="raHasta">Hasta</label><input type="date" id="raHasta" value="${dia}"></div></div>`
+      : `<label for="raDia">¿Qué día?</label><input type="date" id="raDia" value="${dia}"><div class="rap-h"><div><label for="raIni">Desde las</label><input type="time" id="raIni" value="${C0.i}"></div><div><label for="raFin">Hasta las</label><input type="time" id="raFin" value="${C0.f}"></div></div>`}
+    <div id="raRes" class="rap-r" aria-live="polite"></div>
+    <div class="mg-actions"><button type="button" class="ghost" data-ra="no">Cancelar</button><button type="button" class="primary" data-ra="si">Guardar</button></div></div>`;
+  M.hidden = false; let clase = 'vacaciones';
+  const anioDe = s => +s.slice(0,4), vale = () => DATE_RE.test($('raDia').value) && ANIOS.includes(anioDe($('raDia').value));
+  const calcular = () => { const R = $('raRes'), iso = $('raDia').value; if(!vale()){ R.textContent = 'Elige el día.'; return null; }
+    if(libre){ const hasta = $('raHasta').value; if(!DATE_RE.test(hasta) || hasta<iso){ R.textContent = 'La fecha final debe ser igual o posterior.'; return null; } const l = diasLibres(iso, hasta, clase);
+      R.innerHTML = clase==='vacaciones' ? `Son <b>${l.length} ${l.length===1?'día hábil':'días hábiles'}</b> de vacaciones${ENT.fechaIngreso ? `. Te quedarían ${fd(saldoVacaciones(new Date()).saldo - l.filter(k=>!(workdays[k] && workdays[k].type==='vacaciones')).length)} días` : ''}.` : `${l.length===1 ? 'Un día marcado' : l.length+' días marcados'} sin pago adicional.`; return {l}; }
+    const ini = normHM($('raIni').value), fin = normHM($('raFin').value); if(!ini || !fin || ini===fin){ R.textContent = 'Escribe a qué hora empezaste y terminaste.'; return null; }
+    const dt = fechaDe(iso), wd = entradaRapida(tipo, iso, ini, fin), p = computeDiaPago(wd, dt, salarioEn(dt), ENT.jornada, ENT.almuerzo), descanso = festivoODomingo(dt), ya = anioDe(iso)===ANIO && workdays[iso];
+    const det = [['Extra diurna', p.extraDiurnaPago], ['Extra nocturna', p.extraNocturnaPago], ['Recargo nocturno', p.recargoNocturno], [`Recargo ${dt.getDay()===0 ? 'dominical' : 'festivo'} (${Math.round(tarifasEn(dt).recargoDomFest*100)} %)`, p.recargoFestivo]].filter(x=>x[1]>0.5);
+    const notas = [tipo==='extra' && descanso ? 'Ese día es domingo o festivo: se anota como turno con recargo, y lo que pase de tu jornada cuenta como extra.' : '', tipo==='festivo' && !descanso ? 'Ese día no es domingo ni festivo: no lleva recargo.' : '', ya ? 'Ya tenías algo anotado ese día: esto lo reemplaza.' : '', p.total>0.5 ? `Llega con el sueldo de ${MESES[mesDePago(dt)].toLowerCase()}.` : ''].filter(Boolean);
+    R.innerHTML = `<div class="rap-v">${p.total>0.5 ? `Suma <b class="mono">${fmtCOP(p.total)}</b>` : 'No suma nada extra'}<small>antes de descuentos</small></div>${det.length>1 || (det.length && tipo!=='extra') ? det.map(x=>`<div class="rap-d"><span>${esc(x[0])}</span><span>${fmtCOP(x[1])}</span></div>`).join('') : ''}${notas.map(x=>`<p class="hint">${esc(x)}</p>`).join('')}`;
+    return {iso, wd, total:p.total}; };
+  calcular(); M.oninput = calcular; M.onchange = calcular;
+  M.onclick = e => { if(e.target===M){ cerrarRapido(); return; } const t = e.target.closest('[data-rt]'); if(t){ clase = t.dataset.rt; M.querySelectorAll('[data-rt]').forEach(x=>x.setAttribute('aria-pressed', String(x===t))); calcular(); return; }
+    const b = e.target.closest('[data-ra]'); if(!b) return; if(b.dataset.ra==='no'){ cerrarRapido(); return; }
+    const r = calcular(); if(!r) return; const d0 = r.iso || r.l[0]; if(!d0){ cerrarRapido(); return; }
+    if(anioDe(d0)!==ANIO) cambiarAnio(anioDe(d0));
+    if(r.l) r.l.filter(k=>anioDe(k)===ANIO).forEach(k=>{ workdays[k] = {type: clase==='vacaciones' ? 'vacaciones' : 'personalizado', sinPago:true, start:'08:00', end:'17:00', tieneExtra:false, extraStart:'', extraEnd:''}; }); else workdays[r.iso] = r.wd;
+    save(); cerrarRapido(); irAMes(anioDe(d0), +d0.slice(5,7)-1);
+    toastCalc(r.l ? `Anotado: ${r.l.length} ${r.l.length===1?'día':'días'}.` : r.total>0.5 ? `Anotado: suma ${fmtCOP(r.total)}.` : 'Anotado en tu calendario.'); };
+  setTimeout(()=>{ const i = $('raDia'); if(i) i.focus({preventScroll:true}); }, 60);
 }
 
 // ---------- Comisiones (la lista solo se reconstruye al cambiar de mes / agregar / quitar) ----------
 function syncComisionesUI(){
-  $('comisionMesLabel').textContent = MESES[currentMonth]; $('comisionMesLabelCheck').textContent = MESES[currentMonth];
+  $('comisionMesLabel').textContent = $('comisionMesLabelCheck').textContent = MESES[currentMonth].toLowerCase();
   const chk = $('tieneComisiones'); chk.checked = (comisionesPorMes[currentMonth]||[]).length > 0;
   $('comisionesContainer').style.display = chk.checked ? 'block' : 'none';
   renderComisiones();
@@ -1812,7 +1921,7 @@ function renderMesPrevio(){
   $('verifBanco').style.display = 'none';
   const av = $('previoAviso'); av.style.display = '';
   av.innerHTML = `<div style="font-weight:700; margin-bottom:.3rem;">Este mes es anterior a tu ingreso${ing ? ' ('+esc(ing)+')' : ''}</div>
-    <div class="hint" style="margin-bottom:.7rem;">La calculadora arranca desde tu fecha de ingreso. Si antes trabajabas en otra empresa, registra cuánto ganabas en la pestaña <b>Renta</b>: ahí hay un formulario para todos esos meses, y se usa solo para saber si debes declarar.</div>
+    <div class="hint" style="margin-bottom:.7rem;">El cálculo arranca desde tu fecha de ingreso. Si antes trabajabas en otra empresa, registra cuánto ganabas en la pestaña <b>Renta</b>: ahí hay un formulario para todos esos meses, y se usa solo para saber si debes declarar.</div>
     <div class="row-actions" style="margin-top:0;"><button class="primary" type="button" onclick="irARentaPrevios()">Registrar mi empleo anterior</button></div>`;
   setSticky('Empleo anterior · '+nombre, v||0);
 }
@@ -1850,7 +1959,7 @@ function renderSummaryEmpleado(){
   const suf = (r.corte && r.conExtras) ? ` (del ${r.corte.desde} de ${mesTxt(currentMonth-1<0 ? -1 : currentMonth-1)} al ${r.corte.hasta} de ${mesTxt(currentMonth)})` : (r.vencido && r.conExtras) ? ` (de ${r.target<0 ? `diciembre de ${ANIO-1}` : MESES[r.target].toLowerCase()})` : '';
   const rows = [];
   rows.push(['add-header', `${E.integral ? 'Salario integral' : 'Salario fijo'} — ${r.dias} días`, fmtCOP(r.salarioProrr)]);
-  if(E.integral) rows.push(['sub-item','Incluye prestaciones, recargos y extras. Los aportes se calculan sobre el 70%','']);
+  if(E.integral) rows.push(['sub-item','Incluye prestaciones, recargos y extras. Los aportes se calculan sobre el 70 %','']);
   if(r.tramos.length>1) r.tramos.forEach(t=>rows.push(['sub-item', `Del ${t.desde} al ${t.hasta}: salario de ${fmtCOP(t.salario)}`, fmtCOP(t.salario/30*(t.hasta-t.desde+1))]));
   else rows.push(['sub-item', 'Pago por día (salario ÷ 30)', fmtCOP(r.pagoDiario)]);
   if(r.comisProrr>0) rows.push(['sub-item','+ Comisiones y bonos'+suf, fmtCOP(r.comisProrr)]);
@@ -1865,10 +1974,10 @@ function renderSummaryEmpleado(){
   rows.push(['deduct',`− Salud (${pctCO(d.saludPct||SALUD_PCT,1)})`, fmtCOP(d.salud)]);
   if((d.saludPct||SALUD_PCT)>SALUD_PCT) rows.push(['sub-item',`Desde 2027 la salud va por rangos: con un IBC de más de 3 salarios mínimos ya no es 4 % (Ley 2646 de 2026, art. 25)`, '']);
   if(E.pensionado) rows.push(['sub-item','Pensionado por vejez: no se descuenta pensión ni Fondo de Solidaridad','']);
-  else rows.push(['deduct','− Pensión (4%)', fmtCOP(d.pension)]);
+  else rows.push(['deduct','− Pensión (4 %)', fmtCOP(d.pension)]);
   if(d.fsp>0) rows.push(['deduct',`− Fondo de Solidaridad (${pctCO(d.fspPct,1)})`, fmtCOP(d.fsp)]);
   if(d.vol>0) rows.push(['deduct','− Aporte voluntario (AFC / pensión voluntaria)', fmtCOP(d.vol)]);
-  if(d.retefuente>0) rows.push(['deduct',E.proc2&&E.retPct>0 ? `− Retención en la fuente (${E.retPct}% fijo)` : '− Retención en la fuente', fmtCOP(d.retefuente)]);
+  if(d.retefuente>0) rows.push(['deduct',E.proc2&&E.retPct>0 ? `− Retención en la fuente (${String(E.retPct).replace('.',',')} % fijo)` : '− Retención en la fuente', fmtCOP(d.retefuente)]);
   if(d.retefuente>0 && d.prorrateada) rows.push(['sub-item',`La retención se calcula con el sueldo del mes completo (${fmtCOP(d.retMes)}) y se prorratea: ${r.dias}/30 días`, '']);
   if(r.aux>0) rows.push(['add','+ Auxilio de transporte', fmtCOP(r.aux)]);
   if(E.pagaCaja) rows.push(['sub-item','Tu empresa aporta a la Caja de Compensación (4 %): no sale de tu sueldo', fmtCOP(r.ibcSinAux*0.04)]);
@@ -1883,7 +1992,7 @@ function renderSummaryEmpleado(){
     rows.push(['add','+ Prima de servicios (semestral)', fmtCOP(prima)]);
     if(retP>0) rows.push(['deduct','− Retención en la fuente sobre la prima (estimada)', fmtCOP(retP)]);
     rows.push(['total','Pago total estimado del mes (salario + prima)', fmtCOP(netoMostrado+prima-retP)]);
-    nota.innerHTML = `<div class="info-banner">ℹ️ <strong>Nota sobre la prima:</strong> por ley se paga a más tardar el 30 de junio y el 20 de diciembre. Para la retención se suma a los pagos del mes (así lo calcula la mayoría de empresas). Puede llegar junto con el salario o por separado (generalmente en la primera quincena de junio / diciembre).</div>`;
+    nota.innerHTML = `<div class="info-banner"><strong>La prima:</strong> por ley se paga a más tardar el 30 de junio y el 20 de diciembre. Para la retención se suma a los pagos del mes (así lo calcula la mayoría de empresas). Puede llegar junto con el salario o por separado (generalmente en la primera quincena de junio / diciembre).</div>`;
   } else if(currentMonth===0 && !E.integral){
     filasNeto();
     const ca = cesantiasAnteriores(), intEne = interesesEneroVal>0 ? interesesEneroVal : (ca.intereses||0);
@@ -1891,7 +2000,7 @@ function renderSummaryEmpleado(){
       rows.push(['add', interesesEneroVal>0 ? `+ Intereses sobre cesantías de ${ANIO-1} (lo que escribiste)` : `+ Intereses sobre cesantías de ${ANIO-1} (estimado${ca.deDatos ? ` con tus datos de ${ANIO-1}` : ''})`, fmtCOP(intEne)]);
       rows.push(['total','Pago total estimado del mes (salario + intereses)', fmtCOP(netoMostrado+intEne)]);
     }
-    nota.innerHTML = `<div class="info-banner">ℹ️ <strong>Enero:</strong> los intereses de las cesantías de ${ANIO-1} se pagan directamente a ti a más tardar el 31 de enero${ca.ces>0 ? `, y las cesantías (${fmtCOP(ca.ces)}) van a tu fondo a más tardar el 14 de febrero` : ''}. ${intEne>0 && interesesEneroVal<=0 ? 'El valor es estimado: cuando te los paguen, escribe el real arriba.' : 'Si los recibiste, escribe el valor arriba para sumarlo al neto del mes.'}</div>`;
+    nota.innerHTML = `<div class="info-banner"><strong>Enero:</strong> los intereses de las cesantías de ${ANIO-1} se pagan directamente a ti a más tardar el 31 de enero${ca.ces>0 ? `, y las cesantías (${fmtCOP(ca.ces)}) van a tu fondo a más tardar el 14 de febrero` : ''}. ${intEne>0 && interesesEneroVal<=0 ? 'El valor es estimado: cuando te los paguen, escribe el real arriba.' : 'Si los recibiste, escribe el valor arriba para sumarlo al neto del mes.'}</div>`;
   } else filasNeto();
 
   $('summaryTable').innerHTML = rows.map(([c,l,v])=>`<tr class="${c}"><td>${esc(l)}</td><td class="val">${v}</td></tr>`).join('');
@@ -1930,8 +2039,8 @@ function renderAvisoLey(r, d){
     : `${fmtCOP(f.antes)} → ${fmtCOP(f.ahora)}. Tabla nueva: empieza en ${NR.inicio383} UVT con un tramo del 9 %, y la renta exenta del 25 % baja a ${NR.exentaUVT} UVT al año (Ley 2646 de 2026, arts. 47 y 53). La UVT de ${ANIO} (${fmtCOP(UVT)}) la baja un poco.`;
   const baja = c.total>0;
   const tit = Math.abs(c.total)>=1000 ? (baja ? `Por ley te llega ${fmtCOP(c.total)} menos al mes` : `Por ley te llega ${fmtCOP(-c.total)} más al mes`) : `Tu neto cambiará por ley en ${MESES[c.luego.mes].toLowerCase()}`;
-  const luego = c.luego ? `<p class="hint" style="margin:.5rem 0 0;">📅 Desde <b>${MESES[c.luego.mes].toLowerCase()}</b> cambia otra vez: ${c.luego.dif>0 ? `te descuentan ${fmtCOP(c.luego.dif)} más` : `te descuentan ${fmtCOP(-c.luego.dif)} menos`} al mes${c.luego.fsp ? ' (entra la reforma pensional: Fondo de Solidaridad)' : ''}, con este mismo sueldo.</p>` : '';
-  el.innerHTML = `<details class="aviso-ley ${baja ? 'baja' : 'sube'}" ${baja ? 'open' : ''}><summary><span>⚖️ ${esc(tit)}</span></summary>
+  const luego = c.luego ? `<p class="hint" style="margin:.5rem 0 0;">Desde <b>${MESES[c.luego.mes].toLowerCase()}</b> cambia otra vez: ${c.luego.dif>0 ? `te descuentan ${fmtCOP(c.luego.dif)} más` : `te descuentan ${fmtCOP(-c.luego.dif)} menos`} al mes${c.luego.fsp ? ' (entra la reforma pensional: Fondo de Solidaridad)' : ''}, con este mismo sueldo.</p>` : '';
+  el.innerHTML = `<details class="aviso-ley ${baja ? 'baja' : 'sube'}"><summary><span>${esc(tit)}</span></summary>
     ${c.filas.length ? `<p class="hint" style="margin:.4rem 0 .5rem;">Con el mismo sueldo de este mes, frente a las reglas de ${c.refY}. Ya está incluido en tu neto.</p>
     <table class="summary">${c.filas.map(f=>`<tr class="deduct"><td>${esc(nombre[f.k])}<span class="ley-nota">${esc(porque(f))}</span></td><td class="val">${mas(f.dif)}</td></tr>`).join('')}
     <tr class="total"><td>${baja ? 'Te llega menos' : 'Te llega más'}</td><td class="val">${fmtCOP(Math.abs(c.total))}</td></tr></table>` : ''}${luego}</details>`;
@@ -1965,7 +2074,7 @@ function bancoCopiar(btn){
 }
 function renderVerificacionBanco(){
   const aj = ajustesBanco[keyMesActual()], esperado = Math.round(ultimoNetoCalculado);
-  $('verifBancoMes').textContent = MESES[currentMonth]; $('verifBancoEsperado').textContent = fmtCOP(esperado);
+  $('verifBancoMes').textContent = MESES[currentMonth].toLowerCase(); $('verifBancoEsperado').textContent = fmtCOP(esperado);
   if(verifBancoMesMostrado !== currentMonth){
     verifBancoMesMostrado = currentMonth;
     const dif = aj && aj.diferencia!==0;
@@ -1975,15 +2084,15 @@ function renderVerificacionBanco(){
   const msg = $('verifBancoMsg');
   if(!aj){ msg.innerHTML=''; return; }
   let html = '';
-  if(aj.diferencia===0) html += `<div class="info-banner">✅ Llegó exacto: <strong>${fmtCOP(aj.real)}</strong>. Sin diferencia registrada.</div>`;
+  if(aj.diferencia===0) html += `<div class="info-banner">✓ Llegó exacto: <strong>${fmtCOP(aj.real)}</strong>. Sin diferencia registrada.</div>`;
   else {
     const base = aj.esperado||1, pct = (Math.abs(aj.diferencia)/base*100), bajo = pct<=BANCO_MARGEN_BAJO_PCT;
-    html += `<div class="info-banner">📊 Diferencia detectada: <strong>${aj.diferencia>0?'+':'−'}${fmtCOP(Math.abs(aj.diferencia))}</strong> (${aj.diferencia>0?'más':'menos'} de lo esperado) = <strong>${pct.toFixed(2).replace('.',',')}%</strong>. ` +
-      (bajo ? `Está dentro del <strong>margen bajo</strong> (≤ ${BANCO_MARGEN_BAJO_PCT}%): se asume normal por pequeños gastos o redondeos bancarios y no afecta tus prestaciones.` : `Supera el margen del ${BANCO_MARGEN_BAJO_PCT}%; te sugerimos revisar tu desprendible detallado.` + (aj.diferencia>0 && ENT && ENT.pagoMesVencido ? ` Si trae recargos o extras de este mismo mes, tu empresa paga con <strong>día de corte</strong>: ponlo en Contrato (debajo de «mes vencido») y el cálculo de este mes, la prima y las cesantías quedan con el devengado real.` : '')) + `</div>`;
+    html += `<div class="info-banner">Diferencia: <strong>${aj.diferencia>0?'+':'−'}${fmtCOP(Math.abs(aj.diferencia))}</strong> (${aj.diferencia>0?'más':'menos'} de lo esperado) = <strong>${pct.toFixed(2).replace('.',',')} %</strong>. ` +
+      (bajo ? `Está dentro del <strong>margen bajo</strong> (≤ ${BANCO_MARGEN_BAJO_PCT} %): se asume normal por pequeños gastos o redondeos bancarios y no afecta tus prestaciones.` : `Supera el margen del ${BANCO_MARGEN_BAJO_PCT} %; te sugerimos revisar tu desprendible detallado.` + (aj.diferencia>0 && ENT && ENT.pagoMesVencido ? ` Si trae recargos o extras de este mismo mes, tu empresa paga con <strong>día de corte</strong>: ponlo en Contrato (debajo de «mes vencido») y el cálculo de este mes, la prima y las cesantías quedan con el devengado real.` : '')) + `</div>`;
   }
-  if(aj.esperado!==esperado) html += `<div class="hint" style="margin-top:.5rem;">⚠️ El valor esperado cambió desde que registraste esto (antes era ${fmtCOP(aj.esperado)}). Si ya no cuadra, vuelve a registrar el monto.</div>`;
+  if(aj.esperado!==esperado) html += `<div class="hint" style="margin-top:.5rem;">El valor esperado cambió desde que registraste esto (antes era ${fmtCOP(aj.esperado)}). Si ya no cuadra, vuelve a registrar el monto.</div>`;
   const yaEnGestor = !!ingresoGestor[keyMesActual()];
-  html += `<div class="row-actions"><button class="ghost" type="button" style="padding:.3rem .7rem; font-size:.75rem;" onclick="bancoCopiar(this)">Copiar monto verificado</button><button class="ghost" type="button" style="padding:.3rem .7rem; font-size:.75rem;" onclick="ofrecerIngresoGestor(ajustesBanco[keyMesActual()].real)">${yaEnGestor ? '✓ En el gestor · actualizar' : 'Agregar al gestor de gastos'}</button><button class="small-del" type="button" onclick="bancoQuitarAjuste()">quitar verificación de este mes</button></div>`;
+  html += `<div class="row-actions"><button class="ghost" type="button" style="padding:.3rem .7rem; font-size:.75rem;" onclick="bancoCopiar(this)">Copiar monto verificado</button><button class="ghost" type="button" style="padding:.3rem .7rem; font-size:.75rem;" onclick="ofrecerIngresoGestor(ajustesBanco[keyMesActual()].real)">${yaEnGestor ? '✓ En Gastos · actualizar' : 'Agregar a Gastos'}</button><button class="small-del" type="button" onclick="bancoQuitarAjuste()">quitar verificación de este mes</button></div>`;
   msg.innerHTML = html;
 }
 
@@ -2010,15 +2119,15 @@ function ultimoDiaDelMes(y,m){ return `${y}-${pad(m+1)}-${pad(new Date(y,m+1,0).
 async function ofrecerIngresoGestor(real){
   const mesIdx = currentMonth, mesKey = keyMesActual(), idExistente = ingresoGestor[mesKey] || '';
   const box = $('modalGestor'); box.hidden = false;
-  box.innerHTML = `<div class="mg-box"><h3>Salario de ${MESES[mesIdx]}</h3><p>Conectando con el gestor de gastos…</p></div>`;
+  box.innerHTML = `<div class="mg-box"><h3>Sueldo de ${MESES[mesIdx].toLowerCase()}</h3><p>Conectando con Gastos…</p></div>`;
   const r = await puente('cuentas');
-  if(!r.ok){ box.innerHTML = `<div class="mg-box"><h3>No pude hablar con el gestor</h3><p>Abre el gestor de gastos una vez y vuelve a intentarlo desde "Agregar al gestor de gastos" en la verificación bancaria.</p><div class="mg-actions"><button class="primary" type="button" id="mgCerrar">Cerrar</button></div></div>`; $('mgCerrar').onclick = cerrarModalGestor; return; }
-  if(!r.cuentas.length){ box.innerHTML = `<div class="mg-box"><h3>Primero crea una cuenta</h3><p>El gestor de gastos todavía no tiene cuentas. Créala allá (Cuentas → Agregar) y luego usa "Agregar al gestor de gastos" aquí.</p><div class="mg-actions"><button class="primary" type="button" id="mgCerrar">Entendido</button></div></div>`; $('mgCerrar').onclick = cerrarModalGestor; return; }
+  if(!r.ok){ box.innerHTML = `<div class="mg-box"><h3>No pude conectarme con Gastos</h3><p>Abre Gastos una vez y vuelve a intentarlo con «Agregar a Gastos».</p><div class="mg-actions"><button class="primary" type="button" id="mgCerrar">Cerrar</button></div></div>`; $('mgCerrar').onclick = cerrarModalGestor; return; }
+  if(!r.cuentas.length){ box.innerHTML = `<div class="mg-box"><h3>Primero crea una cuenta</h3><p>Todavía no tienes cuentas. Agrégala en Cuentas y luego usa «Agregar a Gastos» aquí.</p><div class="mg-actions"><button class="primary" type="button" id="mgCerrar">Entendido</button></div></div>`; $('mgCerrar').onclick = cerrarModalGestor; return; }
   const hoy = isoDe(new Date()), fin = ultimoDiaDelMes(ANIO, mesIdx), fechaDef = hoy < fin ? hoy : fin;   // cae en el mes del salario
   const ultima = lsRaw('co_gestor_cuenta') || '';
   const opts = r.cuentas.map(c=>`<option value="${esc(c.id)}" ${c.id===ultima?'selected':''}>${esc(c.name)}</option>`).join('');
   box.innerHTML = `<div class="mg-box" role="dialog" aria-modal="true">
-    <h3>${idExistente ? '¿Actualizar tu salario en el gestor?' : '¿Registrar tu salario en el gestor de gastos?'}</h3>
+    <h3>${idExistente ? '¿Actualizar tu sueldo en Gastos?' : '¿Registrar tu sueldo en Gastos?'}</h3>
     <div class="monto mono">${fmtCOP(real)}</div>
     <p>${idExistente ? 'Ya enviaste el salario de este mes. Si aceptas, se actualiza ese mismo ingreso (no se duplica).' : 'Se agregará como ingreso llamado <strong>Salario</strong> y se sumará a la cuenta que elijas.'}</p>
     <div class="field"><label for="mgCuenta">Cuenta donde llegó</label><select id="mgCuenta">${opts}</select></div>
@@ -2034,10 +2143,10 @@ async function ofrecerIngresoGestor(real){
     if(rr.ok){
       ingresoGestor[mesKey] = rr.id; saveIngresoGestor(); lsSet('co_gestor_cuenta', cuentaId);
       cerrarModalGestor(); renderAll();
-      toastCalc(`✓ Salario de ${fmtCOP(real)} ${rr.creado===false ? 'actualizado' : 'agregado'} en el gestor (${rr.cuenta}, ${MESES[parseInt(rr.mes.slice(5),10)-1]}).`);
+      toastCalc(`✓ Salario de ${fmtCOP(real)} ${rr.creado===false ? 'actualizado' : 'agregado'} en Gastos (${rr.cuenta}, ${MESES[parseInt(rr.mes.slice(5),10)-1]}).`);
     } else {
       $('mgSi').disabled = false; $('mgSi').textContent = 'Reintentar';
-      alert('No se pudo guardar en el gestor' + (rr.error ? ' ('+rr.error+')' : '') + '. Tu dato de la calculadora no se perdió.');
+      alert('No se pudo guardar en Gastos' + (rr.error ? ' ('+rr.error+')' : '') + '. Lo que escribiste aquí no se perdió.');
     }
   };
 }
@@ -2054,7 +2163,7 @@ function criteriosGestor(umbral, confirmado, faltan){
   const cubre = hay && esperados>0 && (A0.completo || meses>=esperados);   // ¿el año completo está cubierto (por el gestor o por lo que escribiste)?
   const est = (v,t)=> v>=t ? 'supera' : (!hay ? 'sin_datos' : (cubre ? 'no' : 'parcial'));
   const desde = a && a.desde && a.desde<'9999' ? a.desde : '';
-  const nota = (txt, extra)=> txt + (desde ? ` · el gestor tiene datos desde ${desde}` : '') + (extra>0 ? ` · incluye ${fmtCOP(extra)} que escribiste` : '');
+  const nota = (txt, extra)=> txt + (desde ? ` · en Gastos hay datos desde ${desde}` : '') + (extra>0 ? ` · incluye ${fmtCOP(extra)} que escribiste` : '');
   const vC = (a?a.compras:0)+A0.compras, vT = (a?a.tarjeta:0)+A0.tarjeta, vK = (a?a.consignaciones:0)+A0.consignaciones;
   const vB = (a ? (a.entradasBanco||0) : 0)+A0.consignaciones;   // todo lo que entró a cuentas bancarias, incluso lo que pasas entre tus cuentas
   const items = [
@@ -2072,18 +2181,18 @@ function renderCriterios(crit){
   const chip = e => e==='supera' ? '<span class="chip warn">Supera el tope</span>' : e==='revisar' ? '<span class="chip warn">Revisar</span>' : e==='no' ? '<span class="chip ok">Bajo el tope</span>' : e==='parcial' ? '<span class="chip">Hasta ahora, bajo el tope</span>' : '<span class="chip">Sin datos</span>';
   const nSup = crit.items.filter(c=>c.estado==='supera').length;
   const bars = crit.items.map(c=>{ const p = Math.min(100, Math.round(c.valor/c.tope*100)); return `<div style="margin-bottom:.8rem;"><div style="display:flex; justify-content:space-between; gap:.5rem; font-size:.85rem; font-weight:700;"><span>${esc(c.nombre)}</span>${chip(c.estado)}</div>
-    <div class="fl-bar" role="img" aria-label="${esc(c.nombre)}: ${p}% del tope" style="height:10px; margin:.35rem 0 .25rem;"><span style="flex:${p||0.5} 1 0; background:${c.estado==='supera'?'var(--danger)':'var(--accent)'};"></span><span style="flex:${100-p} 1 0; background:transparent;"></span></div>
+    <div class="fl-bar" role="img" aria-label="${esc(c.nombre)}: ${p} % del tope" style="height:10px; margin:.35rem 0 .25rem;"><span style="flex:${p||0.5} 1 0; background:${c.estado==='supera'?'var(--danger)':'var(--accent)'};"></span><span style="flex:${100-p} 1 0; background:transparent;"></span></div>
     <div style="display:flex; justify-content:space-between; gap:.5rem; font-size:.74rem; color:var(--ink-soft);"><span>${fmtCOP(Math.round(c.valor))}<br><small>${esc(c.nota)}</small></span><span style="text-align:right;">tope<br>${fmtCOP(Math.round(c.tope))}</span></div></div>`; }).join('');
-  const hint = `Basta con superar <b>uno</b> para tener que declarar${nSup ? ': si ya superaste alguno, los demás no cambian el resultado' : ''}. ${crit.hayGestor ? `Compras, tarjetas y consignaciones salen de tu gestor (hay movimientos en ${crit.meses} de ${crit.esperados} meses${crit.desde ? ', desde '+crit.desde : ''}).` : 'Para medir compras, tarjetas y consignaciones usa el gestor de gastos: ahí se registran (o escribe abajo los totales de lo anterior).'} El patrimonio suma los saldos de tus cuentas y los bienes que agregues en el gestor → Cuentas → Mis bienes.`;
+  const hint = `Basta con superar <b>uno</b> para tener que declarar${nSup ? ': si ya superaste alguno, los demás no cambian el resultado' : ''}. ${crit.hayGestor ? `Compras, tarjetas y consignaciones salen de lo que registras en Gastos (hay movimientos en ${crit.meses} de ${crit.esperados} meses${crit.desde ? ', desde '+crit.desde : ''}).` : 'Para medir compras, tarjetas y consignaciones registra tus movimientos en Gastos (o escribe abajo los totales de lo anterior).'} El patrimonio suma los saldos de tus cuentas y los bienes que agregues en Cuentas → Mis bienes.`;
   if(!$('critDet')){
     const f = v => v ? v.toLocaleString('es-CO') : '';
     el.innerHTML = `<details id="critDet" class="panel-soft" style="margin-top:1rem;"><summary id="critSum"></summary><div style="margin-top:.7rem;">
       <p class="hint" id="critHint" style="margin:0 0 .8rem;"></p><div id="critBars"></div>
       <div style="font-weight:800; font-size:.9rem; margin:.9rem 0 .2rem;">Lo que pasó antes de empezar a registrar</div>
-      <p class="hint" style="margin:0 0 .6rem;">Si empezaste a usar la app a mitad de año, escribe los totales del año hasta ese día (tu banco los da en el certificado anual o en los extractos; una cifra aproximada sirve). Se suman a lo que registró el gestor.</p>
-      <div class="field"><label for="antesCompras">Compras y consumos (COP)</label><input type="text" inputmode="numeric" id="antesCompras" placeholder="0" value="${f(antesGestor.compras)}"></div>
-      <div class="field"><label for="antesTarjeta">Consumos con tarjeta de crédito (COP)</label><input type="text" inputmode="numeric" id="antesTarjeta" placeholder="0" value="${f(antesGestor.tarjeta)}"></div>
-      <div class="field"><label for="antesConsig">Consignaciones y depósitos (COP)</label><input type="text" inputmode="numeric" id="antesConsig" placeholder="0" value="${f(antesGestor.consignaciones)}"></div>
+      <p class="hint" style="margin:0 0 .6rem;">Si empezaste a usar la app a mitad de año, escribe los totales del año hasta ese día (tu banco los da en el certificado anual o en los extractos; una cifra aproximada sirve). Se suman a lo que registraste en Gastos.</p>
+      <div class="field"><label for="antesCompras">Compras y consumos</label><input type="text" inputmode="numeric" id="antesCompras" placeholder="0" value="${f(antesGestor.compras)}"></div>
+      <div class="field"><label for="antesTarjeta">Consumos con tarjeta de crédito</label><input type="text" inputmode="numeric" id="antesTarjeta" placeholder="0" value="${f(antesGestor.tarjeta)}"></div>
+      <div class="field"><label for="antesConsig">Consignaciones y depósitos</label><input type="text" inputmode="numeric" id="antesConsig" placeholder="0" value="${f(antesGestor.consignaciones)}"></div>
       <div class="check-row" style="margin-top:.4rem;"><input type="checkbox" id="antesCompleto" ${antesGestor.completo?'checked':''}><span style="font-size:.84rem;">Con esto, lo anterior a mi registro queda completo (puedo concluir que «no declaro» si no supero ningún tope)</span></div></div></details>`;
     el.addEventListener('input', e=>{ const t = e.target, mp = {antesCompras:'compras', antesTarjeta:'tarjeta', antesConsig:'consignaciones'}[t.id]; if(!mp) return; const raw = t.value.replace(/\D/g,'').replace(/^0+(?=\d)/,''); t.value = raw==='' ? '' : (parseInt(raw,10)||0).toLocaleString('es-CO'); antesGestor[mp] = raw==='' ? 0 : parseInt(raw,10); saveAntes(); renderRenta(); renderContadorBox(); });
     el.addEventListener('change', e=>{ if(e.target.id==='antesCompleto'){ antesGestor.completo = e.target.checked; saveAntes(); renderRenta(); } });
@@ -2096,7 +2205,7 @@ function renderViviendaGestor(){
   const box = $('viviendaGestor'); if(!box) return;
   const g = leerGestor(), v = g && g.vivienda && g.vivienda[`${ANIO}-${pad(currentMonth+1)}`];
   if(!v){ box.style.display = 'none'; return; }
-  box.style.display = 'block'; const b = $('viviendaTraer'); b.dataset.v = String(Math.round(v)); b.textContent = `Traer de mi gestor: ${fmtCOP(Math.round(v))} de intereses en ${MESES[currentMonth]}`;
+  box.style.display = 'block'; const b = $('viviendaTraer'); b.dataset.v = String(Math.round(v)); b.textContent = `Traer de mis deudas: ${fmtCOP(Math.round(v))} de intereses en ${MESES[currentMonth].toLowerCase()}`;
 }
 // ---------- Asistente de primera vez y comparación con el desprendible ----------
 let W2 = {paso:0, tipo:'empleado'};
@@ -2105,18 +2214,18 @@ function cerrarAsistente(){ $('asistente').hidden = true; $('asistente').innerHT
 function pintarAsistente(){
   const box = $('asistente'), p = W2.paso, mesIni = (()=>{ const f = $('fechaIngreso').value; if(f){ const d = new Date(f+'T00:00:00'); if(d.getFullYear()===ANIO) return d.getMonth(); } return Math.max(0,new Date().getMonth()-1); })();
   let h = '';
-  if(p===0) h = `<h3>¡Bienvenido!</h3><p>Tres preguntas y la calculadora queda lista. Todo se puede cambiar después.</p><p style="margin:.2rem 0 .6rem;"><b>¿Cómo trabajas?</b></p>
+  if(p===0) h = `<h3>¡Bienvenido!</h3><p>Tres preguntas y queda listo. Todo se puede cambiar después.</p><p style="margin:.2rem 0 .6rem;"><b>¿Cómo trabajas?</b></p>
     <div class="mg-actions" style="flex-direction:column;"><button class="primary" type="button" data-as="tipo" data-v="empleado">Tengo contrato de trabajo (nómina)</button><button class="ghost" type="button" data-as="tipo" data-v="contratista">Soy contratista (prestación de servicios)</button><button class="ghost" type="button" data-as="saltar">Ahora no</button></div>`;
   else if(p===1 && W2.tipo==='empleado') h = `<h3>Tu sueldo</h3><p>Lo ves en tu contrato o desprendible. Solo el salario base, sin auxilios ni extras.</p>
-    <div class="field"><label for="asSalario">Salario mensual (COP)</label><input type="text" inputmode="numeric" id="asSalario" value="${esc($('salarioBase').value)}"></div>
+    <div class="field"><label for="asSalario">Salario mensual</label><input type="text" inputmode="numeric" id="asSalario" value="${esc($('salarioBase').value)}"></div>
     <div class="field"><label for="asIngreso">Fecha en que empezaste en esta empresa (opcional)</label><input type="date" id="asIngreso" value="${esc($('fechaIngreso').value)}"></div>
     <div class="mg-actions"><button class="ghost" type="button" data-as="atras">Atrás</button><button class="primary" type="button" data-as="guardar">Siguiente</button></div>`;
   else if(p===1) h = `<h3>Tu contrato</h3><p>El valor mensual que te pagan por el contrato.</p>
-    <div class="field"><label for="asValor">Valor mensual del contrato (COP)</label><input type="text" inputmode="numeric" id="asValor" value="${esc($('valorContrato').value)}"></div>
+    <div class="field"><label for="asValor">Valor mensual del contrato</label><input type="text" inputmode="numeric" id="asValor" value="${esc($('valorContrato').value)}"></div>
     <div class="mg-actions"><button class="ghost" type="button" data-as="atras">Atrás</button><button class="primary" type="button" data-as="guardar">Terminar</button></div>`;
-  else h = `<h3>¿Cuadra con tu desprendible?</h3><p>Si tienes uno a la mano, escribe lo que te pagaron y comparamos. Así sabes si la calculadora coincide con tu empresa.</p>
+  else h = `<h3>¿Cuadra con tu desprendible?</h3><p>Si tienes uno a la mano, escribe lo que te pagaron y comparamos. Así sabes si el cálculo coincide con el de tu empresa.</p>
     <div class="field"><label for="asMes">Mes del desprendible</label><select id="asMes">${MESES.map((m,i)=>`<option value="${i}" ${i===mesIni?'selected':''}>${m} ${ANIO}</option>`).join('')}</select></div>
-    <div class="field"><label for="asNeto">Neto que te pagaron (COP)</label><input type="text" inputmode="numeric" id="asNeto" placeholder="Ej: 4.111.667"></div>
+    <div class="field"><label for="asNeto">Neto que te pagaron</label><input type="text" inputmode="numeric" id="asNeto" placeholder="Ej: 4.111.667"></div>
     <div class="field"><label for="asRet">Retención en la fuente que te descontaron (COP, opcional)</label><input type="text" inputmode="numeric" id="asRet" placeholder="0"></div>
     <div id="asRes" aria-live="polite"></div>
     <div class="mg-actions"><button class="ghost" type="button" data-as="terminar">${W2.desdeBoton?'Cerrar':'Saltar'}</button><button class="primary" type="button" data-as="comparar">Comparar</button></div>`;
@@ -2131,14 +2240,14 @@ function comparar(){
   const r = calcMes(m); if(r.dias<=0){ out.innerHTML = '<div class="info-banner">Ese mes es anterior a tu fecha de ingreso: elige otro.</div>'; return; }
   const d = retDe(r, m), app = Math.round(r.ibcTotal + r.nsOtros - d.ss - d.retefuente - d.vol), dif = neto - app;
   const fila = (t,v,c)=>`<div class="liq-row ${c||''}"><span>${t}</span><b>${v}</b></div>`;
-  let h = fila('La calculadora dice', fmtCOP(app)) + fila('Tu desprendible dice', fmtCOP(neto)) + fila('Diferencia', (dif>=0?'+':'−')+fmtCOP(Math.abs(dif)), 'liq-tot'), hints = [], btn = '';
-  if(Math.abs(dif)<=2000) hints.push('✅ Coincide. La calculadora está calibrada con tu empresa.');
+  let h = fila('La app dice', fmtCOP(app)) + fila('Tu desprendible dice', fmtCOP(neto)) + fila('Diferencia', (dif>=0?'+':'−')+fmtCOP(Math.abs(dif)), 'liq-tot'), hints = [], btn = '';
+  if(Math.abs(dif)<=2000) hints.push('✓ Coincide: el cálculo cuadra con el de tu empresa.');
   else {
     const varAqui = ENT.pagoMesVencido && dif>0;
     if(varAqui) hints.push(`Te pagaron <b>más</b> de lo calculado. Casi siempre son recargos o extras que tu empresa pagó en este mes${corteActivo(ENT) ? '' : ' (muchas empresas pagan en el mismo mes lo trabajado hasta un día de corte, y lo de después al mes siguiente)'}. ${corteActivo(ENT) ? 'Revisa que el día de corte en Contrato sea el de tu empresa.' : 'Pon el <b>día de corte</b> en Contrato → «Pagar recargos… mes vencido».'} La retención sube sola porque la base subió: <b>no</b> cambies al procedimiento 2.`);
     if(ret!==null && Math.abs(ret-d.retefuente)>1500 && !(dif>0 && ret>d.retefuente)){
       if(ret>d.retefuente){ const pct = d.baseGravable>0 ? (ret*d.f)/d.baseGravable*100 : 0;
-        hints.push(`Tu empresa retiene más que la tabla (${fmtCOP(ret)} contra ${fmtCOP(d.retefuente)}). Puede usar el <b>procedimiento 2</b> (porcentaje fijo): ${pct.toFixed(2).replace('.',',')}% de tu base.`); if(pct>0) btn = `<button class="primary" type="button" data-as="pct" data-v="${pct.toFixed(2)}" style="margin-top:.6rem;">Usar ese porcentaje</button>`; }
+        hints.push(`Tu empresa retiene más que la tabla (${fmtCOP(ret)} contra ${fmtCOP(d.retefuente)}). Puede usar el <b>procedimiento 2</b> (porcentaje fijo): ${pct.toFixed(2).replace('.',',')} % de tu base.`); if(pct>0) btn = `<button class="primary" type="button" data-as="pct" data-v="${pct.toFixed(2)}" style="margin-top:.6rem;">Usar ese porcentaje</button>`; }
       else hints.push(`Tu empresa retiene menos (${fmtCOP(ret)} contra ${fmtCOP(d.retefuente)}). Revisa si tienes deducciones: dependientes, medicina prepagada, intereses de vivienda o aportes voluntarios (Contrato → Avanzado).`);
     }
     if(r.auxElegible && Math.abs(Math.abs(dif)-r.aux)<3000) hints.push('La diferencia es casi igual al auxilio de transporte: revisa si tu empresa lo paga (casilla en Contrato).');
@@ -2188,7 +2297,7 @@ function datosContador(){
   if(!usaCert) mesesPrevios().forEach(m=>{ const v = valorPrevio(m); if(v!==undefined) prev += brutoPrevio(v); });
   const vg = (g && g.vivienda) ? Object.keys(g.vivienda).filter(k=>k.startsWith(ANIO+'-') && parseInt(k.slice(5,7),10)-1<=hasta).reduce((t,k)=>t+g.vivienda[k],0) : 0;
   const antes = E.viviendaAntes||0, tope100 = TOPE_VIVIENDA_UVT*UVT; let viv, vivNota, vivAprox;
-  if(vg>0 || antes>0){ viv = Math.min(vg+antes, tope100*12); vivNota = [vg>0 ? 'registrados en tu gestor: '+fmtCOP(Math.round(vg)) : '', antes>0 ? 'anteriores a la app: '+fmtCOP(antes) : ''].filter(Boolean).join(' · '); vivAprox = false; }
+  if(vg>0 || antes>0){ viv = Math.min(vg+antes, tope100*12); vivNota = [vg>0 ? 'registrados en tus deudas: '+fmtCOP(Math.round(vg)) : '', antes>0 ? 'anteriores a la app: '+fmtCOP(antes) : ''].filter(Boolean).join(' · '); vivAprox = false; }
   else if(E.tieneVivienda){ viv = mesesViv*Math.min(E.interesesVivienda, tope100); vivNota = mesesViv+' mes(es) desde '+MESES[dViv-1].toLowerCase()+' × el valor mensual que pusiste'; vivAprox = true; }
   else { viv = 0; vivNota = 'no lo marcaste'; vivAprox = false; }
   const tpre = Math.min(E.pagoPrepagada, TOPE_PREPAGADA_UVT*UVT), pre = E.tienePrepagada ? mesesPre*tpre : 0, preProy = E.tienePrepagada ? mesesPreProy*tpre : 0;
@@ -2196,12 +2305,12 @@ function datosContador(){
   const ded = [
     {id:'vivienda', nombre:'Intereses de vivienda (leasing o crédito hipotecario)', valor:viv, aplica:E.aplicaVivienda!==false, nota:vivNota, aprox:vivAprox},
     {id:'prepagada', nombre:'Medicina prepagada', valor:pre, aplica:E.aplicaPrepagada!==false, nota:E.tienePrepagada ? mesesPre+' mes(es) desde '+MESES[dPre-1].toLowerCase()+' × lo que pagas al mes (tope 16 UVT)' : 'no lo marcaste', aprox:true},
-    {id:'dependientes', nombre:'Dependientes económicos (10 %)', valor:dep, aplica:E.aplicaDependientes!==false, nota:E.tieneDependientes ? '10% de tus ingresos, con tope de 32 UVT al mes' : 'no lo marcaste', aprox:true}
+    {id:'dependientes', nombre:'Dependientes económicos (10 %)', valor:dep, aplica:E.aplicaDependientes!==false, nota:E.tieneDependientes ? '10 % de tus ingresos, con tope de 32 UVT al mes' : 'no lo marcaste', aprox:true}
   ];
   const nDep = E.tieneDependientes ? Math.min(4, Math.max(0, (parseInt($('numDependientes').value,10)||1) - 1)) : 0;
   if(nDep>0) ded.push({id:'dep72', nombre:`Dependientes adicionales en la declaración (${NR.depAdicUVT} UVT por cada uno, hasta 4)`, valor:NR.depAdicUVT*UVT*nDep, aplica:false, nota:`${nDep} dependiente${nDep>1?'s':''} además del que usas para el 10 % · tu contador define con qué deducción va cada uno`, aprox:true});
   const fe = (g && g.anios && g.anios[String(ANIO)] && g.anios[String(ANIO)].facturaE) || 0;
-  if(fe>0) ded.push({id:'fe1', nombre:'1 % de tus compras con factura electrónica', valor:Math.min(0.01*fe, 240*UVT), aplica:false, nota:`compras por ${fmtCOP(fe)} que marcaste en el gestor, pagadas con tarjeta o transferencia · tope 240 UVT al año`, aprox:true});
+  if(fe>0) ded.push({id:'fe1', nombre:'1 % de tus compras con factura electrónica', valor:Math.min(0.01*fe, 240*UVT), aplica:false, nota:`compras por ${fmtCOP(fe)} que marcaste en Gastos, pagadas con tarjeta o transferencia · tope 240 UVT al año`, aprox:true});
   return { anio:ANIO, hasta, T, P, prev, usaCert, ded, noAplicadas:ded.filter(x=>x.valor>0 && !x.aplica), preProy, prestEst:T.pres/12, cesAnt:cesantiasAnteriores(), docs:listaDocumentos() };
 }
 function filasContador(d){
@@ -2231,7 +2340,7 @@ function csvContador(d){
 }
 function abrirContador(){
   const d = datosContador(), filas = filasContador(d); let el = $('contadorModal');
-  if(!el){ el = document.createElement('div'); el.id = 'contadorModal'; el.className = 'mg-overlay'; el.setAttribute('role','dialog'); el.setAttribute('aria-modal','true'); el.setAttribute('aria-label','Resumen para tu contador'); document.body.appendChild(el); }
+  if(!el){ el = document.createElement('div'); el.id = 'contadorModal'; el.className = 'mg-overlay'; el.setAttribute('role','dialog'); el.setAttribute('aria-modal','true'); el.setAttribute('aria-label','Resumen para tu contador'); document.body.appendChild(el); SuiteNav.arrastre(el); }
   const grupos = []; filas.forEach(r=>{ let g = grupos.find(x=>x.n===r[0]); if(!g){ g = {n:r[0], f:[]}; grupos.push(g); } g.f.push(r); });
   const corte = d.hasta>=0 && d.hasta<11 ? `Datos hasta ${MESES[d.hasta].toLowerCase()} de ${d.anio}. ` : '';
   el.innerHTML = `<div class="mg-box"><h3 style="margin:0 0 .2rem;">Resumen para tu contador · ${d.anio}</h3><p class="hint" style="margin:0 0 .4rem;">${corte}Calculado con lo que registraste en la app; lo marcado «aprox.» es una estimación. Úsalo como borrador para la conversación, no como certificado.</p>
@@ -2259,7 +2368,7 @@ function initContador(){
   $('docsBox').addEventListener('change', e=>{ const id = e.target.dataset && e.target.dataset.doc; if(!id) return; if(e.target.checked) docsMarcados[id] = true; else delete docsMarcados[id]; saveDocs(); });
 }
 
-const NETO_A_BRUTO = 0.92;   // neto ≈ 92% del bruto (salud y pensión 8%)
+const NETO_A_BRUTO = 0.92;   // neto ≈ 92 % del bruto (salud y pensión 8 %)
 function mesesPrevios(){ const out = []; for(let m=0; m<12; m++) if(diasEsperadosMes(m)<=0) out.push(m); return out; }
 function brutoPrevio(v){ return previos.tipo==='bruto' ? v : v/NETO_A_BRUTO; }
 
@@ -2287,6 +2396,17 @@ function checklistRenta(req, crit, revisar){
   if(revisar) it.push([false, 'Consignaciones: con las transferencias entre tus cuentas pasas el tope (mira «Los 5 criterios de la DIAN»)']);
   return `<ul class="renta-check">${it.map(([ok,t])=>`<li class="${ok===true?'ok':ok===false?'pend':'info'}">${esc(t)}</li>`).join('')}</ul>`;
 }
+// El año que se declara (se presenta al año siguiente) y tu fecha según los dos últimos números del documento
+const leerHoyCfg = () => { let c = {}; try{ c = JSON.parse(lsRaw('co_hoy')||'{}') || {}; }catch(e){} return HoyMotor.limpiarConfig(c); };
+function renderRentaAnio(){
+  const y = new Date().getFullYear(), ops = [y-1, y].filter(a=>ANIOS.includes(a)), F = HoyMotor.util.fLarga, dig = leerHoyCfg().dig, p = ANIO+1, tuya = dig===null ? null : HoyMotor.fechaRenta(p, dig);
+  $('rentaTit').textContent = `¿Te toca declarar renta por ${ANIO}?`;
+  $('rentaAnio').innerHTML = ops.length<2 ? '' : `<div class="s-seg" role="group" aria-label="Año que se declara" style="margin-bottom:14px;">${ops.map(a=>`<button type="button" data-renta-y="${a}" aria-pressed="${a===ANIO}">${a}<small>se presenta en ${a+1}</small></button>`).join('')}</div>`;
+  $('rentaFecha').innerHTML = `<div class="rf"><div><b>${tuya ? `Tu fecha: a más tardar el ${esc(F(tuya))}` : `En ${p} se presenta entre el ${esc(F(HoyMotor.fechaRenta(p,1)).replace(/^\S+ /,''))} y el ${esc(F(HoyMotor.fechaRenta(p,0)).replace(/^\S+ /,''))}`}</b><span>${tuya ? 'Si te toca declarar. Después de ese día hay sanción.' : 'Tu día sale de los dos últimos números de tu cédula.'}</span></div><label class="sr-only" for="rfDig">Dos últimos números de tu cédula</label><input id="rfDig" type="text" inputmode="numeric" maxlength="2" placeholder="00" value="${dig===null ? '' : pad(dig)}"></div>`;
+}
+document.addEventListener('click', e=>{ const b = e.target.closest && e.target.closest('[data-renta-y]'); if(b && +b.dataset.rentaY!==ANIO) cambiarAnio(+b.dataset.rentaY); });
+document.addEventListener('input', e=>{ if(e.target.id!=='rfDig') return; const t = e.target.value = e.target.value.replace(/\D/g,''); if(t.length===1) return;
+  const c = leerHoyCfg(); c.dig = t==='' ? null : +t; lsSet('co_hoy', c); renderRentaAnio(); const i = $('rfDig'); if(i){ i.focus(); i.setSelectionRange(t.length, t.length); } });
 function renderRenta(){
   const el = $('rentaBox'); if(!el) return;
   construirPrevios(false); renderContadorBox(); renderDocsBox();
@@ -2323,9 +2443,11 @@ function renderRenta(){
     texto = `No superas ninguno de los 5 criterios y hay movimientos de los ${crit.esperados} meses. Confírmalo con tu contador antes de decidir.`;
   } else {
     cls = 'falta'; titulo = revisar && !faltan.length && crit.completo ? 'Revisa las consignaciones con tu contador' : 'Todavía no se puede saber si declaras';
-    texto = 'Por ahora no superas ningún tope. Esto es lo que falta para estar seguros:' + (proyeccion >= umbral ? ` (ojo: con lo estimado tus ingresos de ${ANIO} cerrarían en ${fmtCOP(proyeccion)}, así que es probable que sí debas declarar)` : '');
+    texto = (proyeccion >= umbral ? `Todavía no superas ningún tope, pero con lo estimado tus ingresos de ${ANIO} cerrarían en ${fmtCOP(proyeccion)}: lo más probable es que sí te toque. ` : 'Por ahora no superas ningún tope. ') + 'Para estar seguros falta:';
     checklist = checklistRenta(req, crit, revisar);
   }
+  _declara[ANIO] = razones.length ? true : cls==='no' ? false : undefined; if(_declara[ANIO]===undefined) delete _declara[ANIO];
+  renderRentaAnio();
   const chips = req.map(x=>`<span class="chip ${x.doc?'ok':''}">${nom(x)} ${x.doc?'✓':'…'}${x.previo&&x.doc?'*':''}</span>`).join('');
   const irForm = (cls==='falta' && faltanPrevios) ? `<div><button class="primary" type="button" style="margin-top:.7rem;" onclick="$('previosBox').scrollIntoView({behavior:'smooth', block:'start'})">Completar mi empleo anterior ↓</button></div>` : '';
   el.innerHTML = `<div class="renta-banner ${cls}"><strong class="t">${esc(titulo)}</strong><span style="font-size:.85rem;">${esc(texto)}</span>${checklist}${irForm}</div>
@@ -2359,17 +2481,17 @@ function construirPrevios(forzar){
   _prevSig = sig;
   if(!pre.length){ box.innerHTML = ''; return; }
   const ing = $('fechaIngreso').value ? fechaLarga(new Date($('fechaIngreso').value+'T00:00:00')) : '';
-  const rango = pre.length===1 ? MESES[pre[0]] : `${MESES[pre[0]]} a ${MESES[pre[pre.length-1]]}`;
+  const rango = (pre.length===1 ? MESES[pre[0]] : `${MESES[pre[0]]} a ${MESES[pre[pre.length-1]]}`).toLowerCase();
   box.innerHTML = `<div class="panel-soft prev-box">
     <h3>Antes de entrar a esta empresa</h3>
-    <p class="hint" style="margin:.2rem 0 .6rem;">${ing ? `Tu fecha de ingreso es el ${esc(ing)}, así que la calculadora arranca desde ahí.` : ''} Si antes trabajabas en otra empresa, cuéntanos cuánto ganabas en <b>${rango}</b>: así sabemos si debes declarar renta. Esos meses no necesitan prima ni cesantías (esa empresa te las pagó al liquidarte).</p>
+    <p class="hint" style="margin:.2rem 0 .6rem;">${ing ? `Tu fecha de ingreso es el ${esc(ing)}, así que el cálculo arranca desde ahí.` : ''} Si antes trabajabas en otra empresa, cuéntanos cuánto ganabas en <b>${rango}</b>: así sabemos si debes declarar renta. Esos meses no necesitan prima ni cesantías (esa empresa te las pagó al liquidarte).</p>
     <div class="prev-modo" role="radiogroup" aria-label="Qué valor vas a escribir">
       <label><input type="radio" name="prevTipo" value="neto" ${previos.tipo==='neto'?'checked':''}><span><b>Lo que me llegaba al banco</b> (lo más fácil: míralo en tu extracto)</span></label>
       <label><input type="radio" name="prevTipo" value="bruto" ${previos.tipo==='bruto'?'checked':''}><span><b>El valor bruto</b> (viene en el certificado de ingresos y retenciones de esa empresa)</span></label>
     </div>
     <div class="prev-atajos">
-      <div class="fila"><span>Me llegaba más o menos</span><input type="text" inputmode="numeric" id="prevFijo" placeholder="Ej: 5.500.000"><span>por mes</span><button class="ghost" type="button" id="prevAplicar">Poner en todos</button></div>
-      <div class="fila"><button class="ghost" type="button" id="prevCero">No trabajé antes de entrar aquí (todo en $0)</button></div>
+      <div class="field" style="margin:0;"><label for="prevFijo">¿Cada mes era casi igual? Escríbelo una vez</label><div class="fila"><input type="text" inputmode="numeric" id="prevFijo" placeholder="Ej: 5.500.000"><button class="ghost" type="button" id="prevAplicar">Poner en todos</button></div></div>
+      <div class="fila"><button class="ghost" type="button" id="prevCero">No trabajé antes de entrar aquí</button></div>
     </div>
     <div class="prev-meses">${pre.map(m=>{ const k = `${ANIO}-${pad(m+1)}`; return `<div><label for="prev_${k}">${MESES[m]}</label><input type="text" inputmode="numeric" class="prev-mes" id="prev_${k}" data-k="${k}" placeholder="Sin dato" value="${fmtInp(previos.meses[k])}"></div>`; }).join('')}</div>
     <div class="field"><label for="prevLiq">Liquidación final de esa empresa (opcional)</label>
@@ -2411,10 +2533,10 @@ function renderFlujo(r, d, neto, aj){
   const comp = [['Salario fijo', r.salarioProrr, 'var(--accent)'], ['Recargos', r.recNoct+r.recFest, 'var(--quiero)'], ['Horas extra', r.extD+r.extN, 'var(--necesito)'], ['Comisiones', r.comisProrr, 'var(--debo)'], ['Auxilio de transporte', r.aux, '#5E9FB0'], ['Pagos no salariales', r.nsOtros||0, '#8A7FB0']].filter(x=>x[1]>0.5);
   const dest = [['Tu neto', neto, 'var(--accent)'], ['Salud', d.salud, 'var(--debo)'], ['Pensión', d.pension, 'var(--quiero)'], ['Fondo de solidaridad', d.fsp, 'var(--necesito)'], ['Aporte voluntario', d.vol, '#5E9FB0'], ['Retención en la fuente', d.retefuente, 'var(--danger)']].filter(x=>x[1]>0.5);
   const barra = (items, aria)=>`<div class="fl-bar" role="img" aria-label="${esc(aria)}">${items.map(([n,v,c])=>`<span style="flex:${Math.max(v,total*0.012)} 1 0; background:${c};" title="${esc(n)}: ${fmtCOP(v)}"></span>`).join('')}</div>`;
-  const filas = items=>items.map(([n,v,c])=>`<div class="fl-row"><span class="dot" style="background:${c};"></span><span>${esc(n)}</span><span class="amt">${fmtCOP(v)}</span><span class="pct">${Math.round(v/total*100)}%</span></div>`).join('');
+  const filas = items=>items.map(([n,v,c])=>`<div class="fl-row"><span class="dot" style="background:${c};"></span><span>${esc(n)}</span><span class="amt">${fmtCOP(v)}</span><span class="pct">${Math.round(v/total*100)} %</span></div>`).join('');
   const arma = items=>items.map(([n,v])=>n+' '+fmtCOP(v)).join(', ');
-  el.innerHTML = `<div class="fl-sec"><div class="fl-title"><span>¿De dónde sale tu devengado?</span><b>${fmtCOP(total)}</b></div>${barra(comp, 'Devengado: '+arma(comp))}${filas(comp)}</div>
-    <div class="fl-sec"><div class="fl-title"><span>¿A dónde se va?</span><b>${fmtCOP(total)}</b></div>${barra(dest, 'Distribución: '+arma(dest))}${filas(dest)}
+  el.innerHTML = `${comp.length>1 ? `<div class="fl-sec"><div class="fl-title"><span>De dónde sale</span><b>${fmtCOP(total)}</b></div>${barra(comp, 'Devengado: '+arma(comp))}${filas(comp)}</div>` : ''}
+    <div class="fl-sec"><div class="fl-title"><span>${comp.length>1 ? 'A dónde se va' : 'Ganas antes de descuentos'}</span><b>${fmtCOP(total)}</b></div>${barra(dest, 'Distribución: '+arma(dest))}${filas(dest)}
     ${aj && Math.round(neto)!==aj.real ? `<div class="fl-nota">La barra usa el cálculo de la app (${fmtCOP(neto)}). El banco depositó ${fmtCOP(aj.real)}.</div>` : ''}</div>`;
 }
 
@@ -2425,13 +2547,13 @@ function renderMejoras(){
   let cmp = '';
   if(currentMonth>0 && calcMes(currentMonth).dias===30 && calcMes(currentMonth-1).dias===30){   // un mes de ingreso (parcial) no se compara con uno completo
     const dd = Math.round(dev(currentMonth)-dev(currentMonth-1));
-    cmp = dd===0 ? `Devengado igual al de ${MESES[currentMonth-1]}.` : `Devengado ${fmtCOP(Math.abs(dd))} ${dd>0?'más':'menos'} que en ${MESES[currentMonth-1]}.`;
+    cmp = dd===0 ? `Ganaste lo mismo que en ${MESES[currentMonth-1].toLowerCase()} (antes de descuentos).` : `${fmtCOP(Math.abs(dd))} ${dd>0?'más':'menos'} que en ${MESES[currentMonth-1].toLowerCase()} (antes de descuentos).`;
   }
   const rm = calcMes(currentMonth);
-  hero.innerHTML = `<div class="hero-neto"><div class="lbl">${rm.noSal>0 ? 'Neto a recibir en tu cuenta' : 'Salario neto a recibir'} · ${MESES[currentMonth]}</div>
+  hero.innerHTML = `<div class="hero-neto"><div class="lbl">${aj ? 'Te llegó en' : rm.noSal>0 ? 'Te llega a la cuenta en' : 'Te llega en'} ${MESES[currentMonth].toLowerCase()}</div>
     <div class="big mono">${fmtCOP(ultimoNetoMostrado)}</div>
     ${rm.nsAlim>0 ? `<div class="sub">+ ${fmtCOP(rm.nsAlim)} en tu tarjeta de alimentación</div>` : ''}
-    ${aj ? '<span class="chip ok">✓ verificado con el banco</span>' : '<span class="chip">sin verificar</span>'}
+    ${aj ? '<span class="chip ok">✓ confirmado con el banco</span>' : ''}
     ${aj && Math.round(ultimoNetoCalculado)!==aj.real ? `<div class="sub">Valor real del banco. La app calculaba ${fmtCOP(ultimoNetoCalculado)}.</div>` : ''}
     ${cmp ? `<div class="sub">${cmp}</div>` : ''}</div>`;
 }
@@ -2454,24 +2576,24 @@ function cesantiasDelAnio(){
   return {valor, intereses: valor*0.12*dias/360, dias, nota};
 }
 function renderPrima(){
-  if(ENT.integral){ $('primaTable').innerHTML = ''; $('cesantiasBox').innerHTML = '<div class="info-banner" style="margin:0;">Con salario integral no hay prima, cesantías ni intereses: ya van incluidos en el salario. Las vacaciones sí se mantienen (ver abajo).</div>'; $('mesActualLabel').textContent = MESES[currentMonth]; return; }
+  if(ENT.integral){ $('primaTable').innerHTML = ''; $('cesantiasBox').innerHTML = '<div class="info-banner" style="margin:0;">Con salario integral no hay prima, cesantías ni intereses: ya van incluidos en el salario. Las vacaciones sí se mantienen (ver abajo).</div>'; $('mesActualLabel').textContent = MESES[currentMonth].toLowerCase(); return; }
   const s0 = currentMonth<6 ? 0 : 6; let totalSem = 0, rows = '';
   for(let m=s0; m<=s0+5; m++){
     const key = `${ANIO}-${pad(m+1)}`, g = historialPrima[key], live = computeMesPrestacional(m), data = g || live;
     totalSem += data.devengadoPrestacional;
     const desact = g && Math.round(g.devengadoPrestacional)!==Math.round(live.devengadoPrestacional);
     const q = `<button class="small-del" type="button" onclick="eliminarMesPrima('${key}')">quitar</button>`;
-    const accion = g ? (desact ? `<span class="chip warn">⚠ desactualizado</span> <button class="small-del" type="button" style="color:var(--teal-dark);" onclick="actualizarMesPrima('${key}',${m})">actualizar</button> ${q}` : `<span class="chip ok">✓ guardado</span> ${q}`) : (data.dias===0 ? '—' : '<span class="chip">estimado</span>');
+    const accion = g ? (desact ? `<span class="chip warn">desactualizado</span> <button class="small-del" type="button" style="color:var(--teal-dark);" onclick="actualizarMesPrima('${key}',${m})">actualizar</button> ${q}` : `<span class="chip ok">guardado</span> ${q}`) : (data.dias===0 ? '—' : '<span class="chip">estimado</span>');
     rows += `<tr><td>${MESES[m]}</td><td class="num">${data.dias}</td><td class="num">${fmtCOP(data.devengadoPrestacional)}</td><td style="font-size:.75rem; color:var(--ink-soft);">${accion}</td></tr>`;
   }
   const ces = cesantiasDelAnio(), cesantias = ces.valor, intereses = ces.intereses;
   if(ces.dias>0) guardarCierre(ces);
-  $('primaTable').innerHTML = `<table><thead><tr><th>Mes</th><th>Días</th><th>Devengado prestacional (real)</th><th></th></tr></thead><tbody>${rows}</tbody></table>
+  $('primaTable').innerHTML = `<table><thead><tr><th>Mes</th><th>Días</th><th>Devengado (lo que cuenta)</th><th><span class="sr-only">Estado</span></th></tr></thead><tbody>${rows}</tbody></table>
     <table class="summary" style="margin-top:.6rem;"><tr class="total"><td>Prima estimada del semestre</td><td class="val">${fmtCOP(totalSem/12)}</td></tr></table>`;
   $('cesantiasBox').innerHTML = `<table class="summary">
-    <tr class="add-header"><td>Cesantías estimadas (acumulado anual)<br><small style="font-weight:normal; color:var(--ink-soft);">ℹ️ Se consignan a tu fondo a más tardar el 14 de febrero. ${esc(ces.nota)}</small></td><td class="val">${fmtCOP(cesantias)}</td></tr>
-    <tr class="sub-item"><td>Intereses sobre cesantías (12% anual, proporcional a ${ces.dias} días)<br><small style="color:var(--ink-soft);">ℹ️ Te los pagan en dinero a más tardar el 31 de enero.</small></td><td class="val">${fmtCOP(intereses)}</td></tr></table>`;
-  $('mesActualLabel').textContent = MESES[currentMonth];
+    <tr class="add-header"><td>Cesantías estimadas (acumulado anual)<br><small style="font-weight:normal; color:var(--ink-soft);">Se consignan a tu fondo a más tardar el 14 de febrero. ${esc(ces.nota)}</small></td><td class="val">${fmtCOP(cesantias)}</td></tr>
+    <tr class="sub-item"><td>Intereses sobre cesantías (12 % anual, proporcional a ${ces.dias} días)<br><small style="color:var(--ink-soft);">Te los pagan en dinero a más tardar el 31 de enero.</small></td><td class="val">${fmtCOP(intereses)}</td></tr></table>`;
+  $('mesActualLabel').textContent = MESES[currentMonth].toLowerCase();
 }
 
 // ============================================================
@@ -2486,7 +2608,8 @@ function renderContratista(){
   const valor = getMoney('valorContrato');
   const ibcCrudo = valor*0.40, ibc = Math.max(SMLMV, Math.min(25*SMLMV, ibcCrudo));
   let h = `<tr><td>Valor mensual del contrato</td><td class="val">${fmtCOP(valor)}</td></tr>
-    <tr class="sub-item"><td>40% del contrato (base teórica)</td><td class="val">${fmtCOP(ibcCrudo)}</td></tr>`;
+    <tr class="sub-item"><td>40 % del contrato (base teórica)</td><td class="val">${fmtCOP(ibcCrudo)}</td></tr>`;
+  if(valor>0 && valor<SMLMV) h += `<tr class="sub-item"><td colspan="2">Si todo lo que ganas al mes es menos de un salario mínimo, no estás obligado a cotizar como independiente (Ley 2277 de 2022, art. 89). Aquí ves lo que pagarías si decides hacerlo.</td></tr>`;
   if(ibcCrudo<SMLMV) h += `<tr class="sub-item"><td>Ajuste al mínimo legal (1 SMLMV)</td><td class="val" style="color:var(--amber)">Sube a ${fmtCOP(SMLMV)}</td></tr>`;
   if(ibcCrudo>25*SMLMV) h += `<tr class="sub-item"><td>Ajuste al máximo legal (25 SMLMV)</td><td class="val" style="color:var(--amber)">Baja a ${fmtCOP(25*SMLMV)}</td></tr>`;
   h += `<tr class="important"><td>Ingreso Base de Cotización (IBC)</td><td class="val">${fmtCOP(ibc)}</td></tr>`;
@@ -2518,7 +2641,7 @@ function renderContratista(){
   const neto = valor - salud - pension - fsp - arl - ccf - retefuente; netoContratista = neto;
   let r = `<tr><td>Valor mensual del contrato</td><td class="val">${fmtCOP(valor)}</td></tr>
     <tr class="deduct"><td>− Salud (${pctCO(saludPct,1)} del IBC)</td><td class="val">${fmtCOP(salud)}</td></tr>
-    ${pensionado ? '<tr class="sub-item"><td colspan="2">Pensionado por vejez: no cotizas a pensión ni al Fondo de Solidaridad.</td></tr>' : `<tr class="deduct"><td>− Pensión (16% del IBC)</td><td class="val">${fmtCOP(pension)}</td></tr>`}`;
+    ${pensionado ? '<tr class="sub-item"><td colspan="2">Pensionado por vejez: no cotizas a pensión ni al Fondo de Solidaridad.</td></tr>' : `<tr class="deduct"><td>− Pensión (16 % del IBC)</td><td class="val">${fmtCOP(pension)}</td></tr>`}`;
   if(fsp>0) r += `<tr class="deduct"><td>− Fondo de Solidaridad Pensional (${pctCO(fspPct,1)} del IBC)</td><td class="val">${fmtCOP(fsp)}</td></tr>`;
   if(pagaARL) r += `<tr class="deduct"><td>− ARL (${pctCO(arlPct,3)} del IBC)</td><td class="val">${fmtCOP(arl)}</td></tr>`;
   if(pagaCCF) r += `<tr class="deduct"><td>− Caja de Compensación (${pctCO(ccfRate,2)} del IBC)</td><td class="val">${fmtCOP(ccf)}</td></tr>`;
@@ -2546,23 +2669,23 @@ function renderFooters(){
   const hoy = new Date(), t = tarifasEn(hoy), pct = Math.round(t.recargoDomFest*100);
   const prov = C.provisional ? ` (provisionales: aún no se cargan los valores oficiales de ${ANIO}; se usan los de ${C.de})` : '';
   const nAnt = normaRentaDe(ANIO-1), declarante = nAnt.declararUVT * cfgDe(ANIO-1).uvt, n = NR, F = n2 => n2.toLocaleString('es-CO');
-  const salud27 = ANIO>=2027 ? 'salud por rangos del IBC desde el 1-ene-2027 (Ley 2646 de 2026, art. 25: 4% hasta 3 SMLMV, 4,5% hasta 4, 5,5% hasta 10, 6% hasta 20 y 6,5% hasta 25; la tarifa del rango se aplica a todo el IBC)' : 'salud 4%';
-  const tabla = n.inicio383===65 ? `tabla de la Ley 2646 de 2026: desde 65 UVT, con un tramo nuevo del 9% entre 65 y 95 UVT` : `desde 95 UVT`;
+  const salud27 = ANIO>=2027 ? 'salud por rangos del IBC desde el 1-ene-2027 (Ley 2646 de 2026, art. 25: 4 % hasta 3 SMLMV, 4,5 % hasta 4, 5,5 % hasta 10, 6 % hasta 20 y 6,5 % hasta 25; la tarifa del rango se aplica a todo el IBC)' : 'salud 4 %';
+  const tabla = n.inicio383===65 ? `tabla de la Ley 2646 de 2026: desde 65 UVT, con un tramo nuevo del 9 % entre 65 y 95 UVT` : `desde 95 UVT`;
   $('footerEmpleadoBody').innerHTML = `<strong>Supuestos y normativa aplicada (tarifas vigentes el ${fechaLarga(hoy)}):</strong> Salario mínimo ${fmtCOP(SMLMV)} y auxilio de transporte ${fmtCOP(AUX_TRANSPORTE)} para ${ANIO}${prov}.
     Jornada máxima de ${t.limiteSemanal} horas semanales (Ley 2101 de 2021: 44 h desde el 15-jul-2025 y 42 h desde el 15-jul-2026); valor de la hora ordinaria = salario ÷ ${t.divisor}.
-    Recargo dominical/festivo del ${pct}% (Ley 2466 de 2025: 80% desde el 1-jul-2025, 90% desde el 1-jul-2026 y 100% desde el 1-jul-2027); <em>cada día trabajado se calcula con la tarifa vigente en su fecha</em>.
-    Recargo nocturno del 35% entre las 7:00 p.m. y las 6:00 a.m. Horas extra: +25% diurna, +75% nocturna, combinables con el recargo festivo.
-    Aportes: ${salud27} y pensión 4%; Fondo de Solidaridad Pensional (1% a 2%) si el ingreso supera 4 SMLMV; desde el 1-abr-2027, 1,5% a 3% para quien no esté en el régimen de transición (Ley 2381 de 2024, sentencia C-264 de 2026). Si marcas «Ya estoy pensionado por vejez» no se descuenta pensión ni ese fondo (la salud sí); en pensión por invalidez o por sustitución las reglas son distintas.
-    Retención en la fuente por el procedimiento 1 del art. 383 del Estatuto Tributario (UVT ${fmtCOP(UVT)}, ${tabla}; renta exenta 25% con tope ${F(n.exentaUVT)} UVT anuales), con las deducciones del art. 387 (intereses de vivienda hasta 100 UVT/mes, prepagada hasta 16 UVT/mes, dependientes 10% hasta 32 UVT/mes), sujetas al límite conjunto del 40% del ingreso o ${F(n.globalUVT)} UVT anuales.
+    Recargo dominical/festivo del ${pct} % (Ley 2466 de 2025: 80 % desde el 1-jul-2025, 90 % desde el 1-jul-2026 y 100 % desde el 1-jul-2027); <em>cada día trabajado se calcula con la tarifa vigente en su fecha</em>.
+    Recargo nocturno del 35 % entre las 7:00 p.m. y las 6:00 a.m. Horas extra: +25 % diurna, +75 % nocturna, combinables con el recargo festivo.
+    Aportes: ${salud27} y pensión 4 %; Fondo de Solidaridad Pensional (1 % a 2 %) si el ingreso supera 4 SMLMV; desde el 1-abr-2027, 1,5 % a 3 % para quien no esté en el régimen de transición (Ley 2381 de 2024, sentencia C-264 de 2026). Si marcas «Ya estoy pensionado por vejez» no se descuenta pensión ni ese fondo (la salud sí); en pensión por invalidez o por sustitución las reglas son distintas.
+    Retención en la fuente por el procedimiento 1 del art. 383 del Estatuto Tributario (UVT ${fmtCOP(UVT)}, ${tabla}; renta exenta 25 % con tope ${F(n.exentaUVT)} UVT anuales), con las deducciones del art. 387 (intereses de vivienda hasta 100 UVT/mes, prepagada hasta 16 UVT/mes, dependientes 10 % hasta 32 UVT/mes), sujetas al límite conjunto del 40 % del ingreso o ${F(n.globalUVT)} UVT anuales.
     <br><br><strong>Cómo se calcula el mes:</strong> tu salario pactado se paga completo (prorrateado solo en el mes de ingreso). El calendario solo suma excepciones: recargo nocturno, recargo dominical/festivo y horas extra. Un día marcado como "sin pago adicional" (vacaciones, permiso) no suma nada. El auxilio de transporte se prorratea por los días del período y lo aplica la misma regla en el resumen, la prima y las cesantías. La prima = devengado de los 6 meses ÷ 12.
-    <br><br>Esta calculadora da una estimación de referencia. Para una liquidación oficial, confírmala con talento humano o un contador.`;
-  $('footerContratistaBody').innerHTML = `<strong>Supuestos y normativa aplicada para contratistas (${ANIO}):</strong> la base de cotización (IBC) para contratos de prestación de servicios personales es el 40% del valor mensualizado del contrato, sin IVA. No puede ser inferior a 1 SMLMV (${fmtCOP(SMLMV)}) ni superior a 25 SMLMV. Aportes asumidos por el contratista: ${ANIO>=2027 ? 'salud por rangos del IBC desde el 1-ene-2027 (12,5% hasta 3 SMLMV, 13% hasta 4, 13,5% hasta 10 y 14% hasta 25; Ley 2646 de 2026)' : 'salud 12,5%'} y pensión 16%, más el Fondo de Solidaridad Pensional cuando el IBC es de 4 SMLMV o más (1% a 2%; desde el 1-abr-2027, 1,5% a 3% para quien no esté en el régimen de transición de la reforma pensional). ARL entre 0,522% y 6,960% según el riesgo: por ley (Decreto 723 de 2013) en riesgos IV y V la paga el contratante, por eso la casilla es opcional y solo debes marcarla si tu contrato te la asigna. La Caja de Compensación es voluntaria.${ANIO>=2027 ? ' Desde el 1-abr-2027 el contratante que sea empresa (o persona obligada a llevar contabilidad) te descuenta y paga esos aportes (Ley 2646 de 2026, art. 161).' : ''}
-    <br><br><strong>Retención en la fuente:</strong> si no tienes 2 o más trabajadores vinculados a tu actividad y así se lo informas a quien te contrata, se aplica la tabla del art. 383 del Estatuto Tributario (parágrafo 2), igual que a un empleado: pago menos aportes obligatorios, menos el 25% exento (tope ${F(n.exentaUVT)} UVT al año), dentro del límite del 40% / ${F(n.globalUVT)} UVT, ${tabla}. Si no aplica la tabla: honorarios 11% no declarante y 10% declarante; servicios generales 6% y 4%, desde ${baseServiciosUVT()} UVT (${fmtCOP(baseServiciosUVT()*UVT)}, Decreto 572 de 2025). Eres declarante de renta si en el año gravable anterior tus ingresos brutos fueron de ${F(nAnt.declararUVT)} UVT o más (unos ${fmtCOP(declarante)} con la UVT de ${cfgDe(ANIO-1).de}). Esta calculadora da una estimación de referencia; para PILA o declaración de renta confírmalo con tu contador.`;
+    <br><br>Es una estimación de referencia. Para una liquidación oficial, confírmala con talento humano o un contador.`;
+  $('footerContratistaBody').innerHTML = `<strong>Supuestos y normativa aplicada para contratistas (${ANIO}):</strong> la base de cotización (IBC) para contratos de prestación de servicios personales es el 40 % del valor mensualizado del contrato, sin IVA. No puede ser inferior a 1 SMLMV (${fmtCOP(SMLMV)}) ni superior a 25 SMLMV. Aportes asumidos por el contratista: ${ANIO>=2027 ? 'salud por rangos del IBC desde el 1-ene-2027 (12,5 % hasta 3 SMLMV, 13 % hasta 4, 13,5 % hasta 10 y 14 % hasta 25; Ley 2646 de 2026)' : 'salud 12,5 %'} y pensión 16 %, más el Fondo de Solidaridad Pensional cuando el IBC es de 4 SMLMV o más (1 % a 2 %; desde el 1-abr-2027, 1,5 % a 3 % para quien no esté en el régimen de transición de la reforma pensional). ARL entre 0,522 % y 6,96 % según el riesgo: por ley (Decreto 723 de 2013) en riesgos IV y V la paga el contratante, por eso la casilla es opcional y solo debes marcarla si tu contrato te la asigna. La Caja de Compensación es voluntaria.${ANIO>=2027 ? ' Desde el 1-abr-2027 el contratante que sea empresa (o persona obligada a llevar contabilidad) te descuenta y paga esos aportes (Ley 2646 de 2026, art. 161).' : ''}
+    <br><br><strong>Retención en la fuente:</strong> si no tienes 2 o más trabajadores vinculados a tu actividad y así se lo informas a quien te contrata, se aplica la tabla del art. 383 del Estatuto Tributario (parágrafo 2), igual que a un empleado: pago menos aportes obligatorios, menos el 25 % exento (tope ${F(n.exentaUVT)} UVT al año), dentro del límite del 40 % / ${F(n.globalUVT)} UVT, ${tabla}. Si no aplica la tabla: honorarios 11 % no declarante y 10 % declarante; servicios generales 6 % y 4 %, desde ${baseServiciosUVT()} UVT (${fmtCOP(baseServiciosUVT()*UVT)}, Decreto 572 de 2025). Eres declarante de renta si en el año gravable anterior tus ingresos brutos fueron de ${F(nAnt.declararUVT)} UVT o más (unos ${fmtCOP(declarante)} con la UVT de ${cfgDe(ANIO-1).de}). Esta calculadora da una estimación de referencia; para PILA o declaración de renta confírmalo con tu contador.`;
 }
 function renderAvisos(){
   let h = '';
   if(corruptos.length){
-    h += `<div class="aviso-datos"><strong>⚠️ Había datos dañados</strong> (${esc([...new Set(corruptos)].join(', '))}). Guardé una copia de cada uno y arranqué con valores limpios para que la calculadora siga funcionando.
+    h += `<div class="aviso-datos"><strong>Había datos dañados</strong> (${esc([...new Set(corruptos)].join(', '))}). Guardé una copia de cada uno y arranqué con valores limpios para que todo siga funcionando.
       <div><button class="ghost" type="button" onclick="descartarAvisoDatos()">Entendido</button></div></div>`;
   }
   if(C.provisional) h += `<div class="warn-banner">Los valores oficiales de ${ANIO} (salario mínimo, auxilio y UVT) todavía no están cargados: se usan provisionalmente los de ${C.de}. Los cálculos se ajustarán cuando se actualice la configuración.</div>`;
@@ -2580,7 +2703,7 @@ function aplicarColapsables(){
   document.querySelectorAll('[data-colapsable]').forEach(sec=>{
     const col = estaColapsada(sec.dataset.colapsable);
     sec.querySelector('.sec-body').style.display = col ? 'none' : '';
-    sec.querySelector('.arrow').textContent = col ? '▸ mostrar' : '▾ ocultar';
+    const h = sec.querySelector('h2.sec-head'); h.classList.toggle('abierta', !col); h.firstElementChild.setAttribute('aria-expanded', String(!col));
   });
   $('dedAviso').innerHTML = (retencionActual===0 && !algunaDeduccionActiva()) ? '<span class="chip">no aplica: tu retención es $0</span>' : '';
 }
@@ -2588,8 +2711,8 @@ function initColapsables(){
   document.querySelectorAll('[data-colapsable]').forEach(sec=>{
     const h = sec.querySelector('h2.sec-head'), body = document.createElement('div'); body.className = 'sec-body';
     [...sec.children].forEach(ch=>{ if(ch!==h) body.appendChild(ch); }); sec.appendChild(body);
-    const arrow = document.createElement('span'); arrow.className = 'arrow'; h.appendChild(arrow);
-    h.setAttribute('role','button'); h.tabIndex = 0;
+    const b = document.createElement('span'); b.className = 'sec-b'; b.append(...h.childNodes); h.appendChild(b); b.setAttribute('role','button'); b.tabIndex = 0;   // el título sigue siendo título y el botón va adentro
+    const arrow = document.createElement('span'); arrow.className = 'arrow'; b.appendChild(arrow);
     const toggle = ()=>{ const id = sec.dataset.colapsable; colapsadas[id] = !estaColapsada(id); lsSet('co_colapsadas', colapsadas); aplicarColapsables(); };
     h.onclick = toggle; h.onkeydown = e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); toggle(); } };
   });
@@ -2666,14 +2789,14 @@ function renderLiquidacion(){
   const fila = (t,sub,v,cls)=>`<div class="liq-row ${cls||''}"><span>${esc(t)}${sub?`<small>${esc(sub)}</small>`:''}</span><b>${fmtCOP(Math.round(v))}</b></div>`;
   out.innerHTML = `<div style="margin-top:.4rem;">${r.integral ? '<div class="hint" style="margin:0 0 .5rem;">Salario integral: sin cesantías, intereses ni prima.</div>' : ''}
     ${r.integral ? '' : fila('Cesantías', `${r.dCes} días del año (las de años anteriores ya deben estar en tu fondo)`, r.cesantias)}
-    ${r.integral ? '' : fila('Intereses sobre cesantías','12% anual sobre esos días', r.intereses)}
+    ${r.integral ? '' : fila('Intereses sobre cesantías','12 % anual sobre esos días', r.intereses)}
     ${r.integral ? '' : fila('Prima de servicios proporcional', `${r.dPr} días del semestre`, r.prima)}
     ${fila('Vacaciones pendientes', `${fd(r.pend)} días × salario ÷ 30`, r.vacaciones)}
     ${fila('Indemnización', r.indemTxt, r.indem)}
     ${fila('Total estimado','Sin descontar retención en la fuente', r.total,'liq-tot')}</div>`;
 }
 // ---------- Modo simple / avanzado ----------
-function vistasDe(tab){ return tab==='contratista' ? VISTAS.contratista : (modo==='simple' ? VISTAS.empleado.filter(v=>['resumen','contrato','prestaciones'].includes(v[0])) : VISTAS.empleado); }
+function vistasDe(tab){ return tab==='contratista' ? VISTAS.contratista : (modo==='simple' ? VISTAS.empleado.filter(v=>['resumen','calendario','contrato','prestaciones'].includes(v[0])) : VISTAS.empleado); }
 function aplicarModo(m){
   modo = m; document.body.classList.toggle('modo-simple', m==='simple'); saveConfig(); construirNav();
   if(!vistasDe(currentTab).some(v=>v[0]===vistaActual)) vistaActual = 'resumen';
@@ -2709,13 +2832,14 @@ function _renderAllNow(){
 }
 // ---------- Lo que necesita «Hoy»: el neto que llega cada mes (con prima en junio/diciembre e intereses de cesantías en enero) ----------
 // Es un dato derivado (no se sincroniza): cada dispositivo lo vuelve a publicar al abrir la calculadora.
-let _pubHoyT = 0, netoContratista = 0;
+let _pubHoyT = 0, netoContratista = 0; const _declara = {};
 function netoParaHoy(m){
   const E = ENT, r = calcMes(m); if(r.dias<=0) return null;
   const d = retDe(r, m), neto = r.ibcTotal + r.nsOtros - d.ss - d.retefuente - d.vol, key = `${ANIO}-${pad(m+1)}`, aj = ajustesBanco[key];
   const out = {neto: Math.round(aj ? aj.real : neto), verificado: !!aj};
   if((m===5 || m===11) && !E.integral){ const s0 = m<6 ? 0 : 6; let tot = 0; for(let k=s0; k<=s0+5; k++) tot += primaDeMes(k).devengadoPrestacional; const prima = tot/12; out.prima = Math.round(prima - retencionPrima(d, prima, m)); }
   if(m===0 && !E.integral){ const ca = cesantiasAnteriores(), ie = interesesEneroVal>0 ? interesesEneroVal : (ca.intereses||0); if(ie>0) out.intereses = Math.round(ie); }
+  if(m===1 && !E.integral){ const ca = cesantiasAnteriores(); if(ca.ces>0) out.cesantias = Math.round(ca.ces); }
   return out;
 }
 function publicarParaHoy(){
@@ -2731,7 +2855,9 @@ function publicarParaHoy(){
       if(!(ENT.salarioBase>0) || lsRaw('co_config')==null) continue;   // sin configurar, el salario de ejemplo no se comparte
       const v = netoParaHoy(m); if(v && v.neto>0) out.meses[key] = v;
     }
-    const igual = isObj(prev) && prev.tipo===out.tipo && JSON.stringify(prev.meses)===JSON.stringify(out.meses);
+    const pp = isObj(prev) && isObj(prev.persona) ? prev.persona : {};   // para las fechas de Hoy: con contrato hay prima y cesantías; «declara» se sabe al calcular la renta de cada año
+    out.persona = {tipo:currentTab, contrato: currentTab==='empleado' && !ENT.integral, declara:Object.assign({}, pp.declara, _declara)};
+    const igual = isObj(prev) && prev.tipo===out.tipo && JSON.stringify(prev.persona)===JSON.stringify(out.persona) && JSON.stringify(prev.meses)===JSON.stringify(out.meses);
     if(!igual) lsSet('suite_calc_hoy', out);
   }catch(e){}
 }
@@ -2739,6 +2865,7 @@ function publicarParaHoy(){
 // ============================================================
 //  Eventos
 // ============================================================
+document.addEventListener('click', e=>{ const r = e.target.closest && e.target.closest('.check-row'); if(!r || e.target.closest('input,button,a,select,label')) return; const i = r.querySelector('input[type=checkbox]'); if(i && !i.disabled) i.click(); });
 function wire(){
   ['salarioBase','interesesVivienda','viviendaAntes','pagoPrepagada','valorContrato','retefuenteCustomValor','noSalAlim','noSalOtros'].forEach(id=>attachMoneyFormatting(id));
   attachMoneyFormatting('interesesCesantiasEnero', ()=>{ interesesEneroVal = getMoney('interesesCesantiasEnero'); saveInteresesEnero(); renderAll(); });
@@ -2844,6 +2971,8 @@ hintsAAyuda('#sec-contrato'); hintsAAyuda('#sec-deducciones'); hintsAAyuda('#vie
 wire();
 $('navSlotR').innerHTML = SuiteNav.menu(); SuiteNav.iniciar();
 $('mesPrev').innerHTML = ic('chev-left',20); $('mesNext').innerHTML = ic('chev-right',20); $('popAnioPrev').innerHTML = ic('chev-left',18); $('popAnioNext').innerHTML = ic('chev-right',18); $('mesChev').innerHTML = ic('chev-down',16);
+$('rapG').innerHTML = [['extra','plus','Horas extra'],['festivo','sun','Domingo o festivo'],['noche','moon','Turno de noche'],['vacaciones','calendar','Vacaciones o permiso']].map(([k,i,t])=>`<button type="button" data-rap="${k}">${ic(i,20)}<span>${t}</span></button>`).join('');
+$('rapG').addEventListener('click', e=>{ const b = e.target.closest('[data-rap]'); if(b) abrirRapido(b.dataset.rap); });
 $('btnAumento').innerHTML = ic('plus',18)+'<span>Registrar aumento o ascenso</span>';
 // La barra fija con el neto solo aparece en el Resumen cuando la tarjeta verde ya no se ve (antes salía el neto dos veces)
 if('IntersectionObserver' in window) new IntersectionObserver(es=>{ es.forEach(e=>{ heroVisible = e.isIntersecting; }); actualizarSticky(); }, {root:$('scroller'), threshold:0}).observe($('heroNeto'));

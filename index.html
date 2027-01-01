@@ -40,7 +40,7 @@ body.sin-barra #bar{display:none;}
 #seg{flex:1; display:flex; align-items:stretch; min-width:0;}
 #seg button{flex:1 1 0; min-width:0; border:none; background:none; color:var(--text-faint); font-size:11px; font-weight:600; padding:4px 2px; border-radius:12px; min-height:54px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; transition:color .15s;}
 #seg .ico{display:flex; align-items:center; justify-content:center; width:54px; height:28px; border-radius:14px; transition:background .2s, transform .15s;} #seg .ico svg{width:22px; height:22px; display:block;}
-#seg button[aria-selected="true"]{color:var(--accent);} #seg button[aria-selected="true"] .ico{background:color-mix(in srgb,var(--accent) 16%,transparent);}
+#seg button[aria-current="page"]{color:var(--accent);} #seg button[aria-current="page"] .ico{background:color-mix(in srgb,var(--accent) 16%,transparent);}
 #seg button:active .ico{transform:scale(.92);}
 #seg #btnMas{flex:0 0 68px; color:var(--accent-ink);}
 #btnMas .ico{width:52px; height:52px; border-radius:18px; background:var(--accent); box-shadow:0 4px 12px color-mix(in srgb,var(--accent) 35%,transparent);} #btnMas .ico svg{width:26px; height:26px; stroke-width:2.4;}
@@ -68,7 +68,7 @@ body.sin-barra #bar{display:none;}
 
 #overlay{position:fixed; inset:0; background:rgba(0,0,0,.45); display:none; z-index:50; align-items:flex-end; justify-content:center;}
 #overlay.show{display:flex;}
-#sheet{width:100%; max-width:520px; background:var(--surface); border-radius:20px 20px 0 0; padding:16px 16px calc(18px + env(safe-area-inset-bottom,0px)); max-height:92%; overflow-y:auto; box-shadow:0 -8px 30px rgba(0,0,0,.25);}
+#sheet{width:100%; max-width:520px; background:var(--bg); border-radius:20px 20px 0 0; padding:16px 16px calc(18px + env(safe-area-inset-bottom,0px)); max-height:92%; overflow-y:auto; box-shadow:0 -8px 30px rgba(0,0,0,.25);}
 #sheet::before{content:''; display:block; width:40px; height:4px; border-radius:2px; background:var(--border); margin:-4px auto 12px;}
 #overlay.show #sheet{animation:subir .22s ease-out;}
 @keyframes subir{from{transform:translateY(24px); opacity:0;} to{transform:none; opacity:1;}}
@@ -77,7 +77,7 @@ body.sin-barra #bar{display:none;}
 .item{display:flex; align-items:center; gap:12px; width:100%; text-align:left; background:var(--surface-2); border:1px solid var(--border); color:var(--text); padding:12px 14px; border-radius:12px; margin-bottom:8px; font-size:14px; min-height:48px;}
 .item .ic{width:24px; height:24px; display:flex; align-items:center; justify-content:center;} .item .ic svg{width:22px;height:22px;}
 .item small{display:block; color:var(--text-dim); font-size:11.5px; margin-top:1px;}
-.item.primary{background:var(--accent); color:var(--accent-ink); border-color:var(--accent);} .item.primary small{color:inherit; opacity:.85;}
+.item:hover small, .item:active small{color:var(--text);} .item.primary{background:var(--accent); color:var(--accent-ink); border-color:var(--accent);} .item.primary small{color:inherit; opacity:.85;}
 .item.fila{cursor:default;} .item.fila>span:nth-child(2), .item>span:nth-child(2){flex:1; min-width:0;}
 .grupo{margin:16px 2px 8px; font-size:12px; font-weight:700; letter-spacing:.02em; color:var(--text-dim);}
 .lista{background:var(--surface-2); border-radius:14px; overflow:hidden;}
@@ -108,7 +108,7 @@ body.sin-barra #bar{display:none;}
 .tour-next{background:var(--accent); color:var(--accent-ink); border:none;}
 #syncOverlay{position:fixed; inset:0; background:rgba(0,0,0,.5); z-index:75; display:flex; align-items:flex-end; justify-content:center;}
 #syncOverlay[hidden]{display:none;}
-#syncSheet{width:100%; max-width:520px; background:var(--surface); border-radius:20px 20px 0 0; padding:16px 16px calc(18px + env(safe-area-inset-bottom,0px)); max-height:92%; overflow-y:auto; box-shadow:0 -8px 30px rgba(0,0,0,.25); animation:subir .22s ease-out;}
+#syncSheet{width:100%; max-width:520px; background:var(--bg); border-radius:20px 20px 0 0; padding:16px 16px calc(18px + env(safe-area-inset-bottom,0px)); max-height:92%; overflow-y:auto; box-shadow:0 -8px 30px rgba(0,0,0,.25); animation:subir .22s ease-out;}
 #syncSheet h2{margin:0 0 4px; font-family:var(--font-display); font-size:18px;}
 #syncSheet .sub{font-size:12.5px; color:var(--text-dim); margin-bottom:10px;}
 .sy-box{background:var(--surface-2); border-radius:12px; padding:12px; font-size:12.5px; line-height:1.55; color:var(--text-dim); margin:10px 0;}
@@ -129,12 +129,12 @@ body.sin-barra #bar{display:none;}
 <body>
 
 <div id="bar">
-  <div id="seg" role="tablist" aria-label="Secciones">
-    <button type="button" role="tab" id="tab-hoy" data-tab="hoy" aria-selected="true"><span class="ico" data-ic="hoy"></span><span class="lbl">Hoy</span></button>
-    <button type="button" role="tab" id="tab-gastos" data-tab="gastos" aria-selected="false"><span class="ico" data-ic="receipt"></span><span class="lbl">Gastos</span></button>
+  <div id="seg" role="navigation" aria-label="Secciones">
+    <button type="button" id="tab-hoy" data-tab="hoy" aria-current="page"><span class="ico" data-ic="hoy"></span><span class="lbl">Hoy</span></button>
+    <button type="button" id="tab-gastos" data-tab="gastos"><span class="ico" data-ic="receipt"></span><span class="lbl">Gastos</span></button>
     <button type="button" id="btnMas" aria-label="Registrar un gasto"><span class="ico" data-ic="plus"></span></button>
-    <button type="button" role="tab" id="tab-cuentas" data-tab="cuentas" aria-selected="false"><span class="ico" data-ic="wallet"></span><span class="lbl">Cuentas</span></button>
-    <button type="button" role="tab" id="tab-sueldo" data-tab="sueldo" aria-selected="false"><span class="ico" data-ic="briefcase"></span><span class="lbl">Sueldo</span></button>
+    <button type="button" id="tab-cuentas" data-tab="cuentas"><span class="ico" data-ic="wallet"></span><span class="lbl">Cuentas</span></button>
+    <button type="button" id="tab-sueldo" data-tab="sueldo"><span class="ico" data-ic="briefcase"></span><span class="lbl">Sueldo</span></button>
   </div>
   <div class="spacer"></div>
   <button type="button" id="themeBtn" class="rbtn" aria-label="Cambiar tema"></button>
@@ -212,7 +212,7 @@ const SECCIONES = {hoy:'hoy', gastos:'gastos', cuentas:'gastos', sueldo:'calcula
 let seccion = null, volverA = null, tVolver = null;
 const abiertas = {};   // qué apps tienen una ventana abierta: mientras tanto se esconde la barra de abajo
 function pintarBarra(){
-  Object.keys(SECCIONES).forEach(k=> $('tab-'+k).setAttribute('aria-selected', k===seccion ? 'true' : 'false'));
+  Object.keys(SECCIONES).forEach(k=> k===seccion ? $('tab-'+k).setAttribute('aria-current','page') : $('tab-'+k).removeAttribute('aria-current'));
   document.body.classList.toggle('sin-barra', !!abiertas[actual] || !!(volverA && abiertas.gastos));
   sincronizarAtras();
 }
@@ -267,15 +267,20 @@ window.addEventListener('popstate', ()=>{
   setTimeout(sincronizarAtras, 300);
 });
 $('btnMas').addEventListener('click', ()=>agregar('gasto'));
-window.SuiteMaestro = {toast:(m,l,f,ms)=>toast(m,l,f,ms)};   // el gestor avisa por aquí cuando la persona ya volvió a otra pantalla
+window.SuiteMaestro = {toast:(m,l,f,ms)=>toast(m,l,f,ms), copia:()=>SuiteCopias.guardar(fotoDatos(), true)};   // el gestor avisa por aquí cuando la persona ya volvió a otra pantalla
 document.querySelectorAll('#seg button[data-tab]').forEach(b=> b.addEventListener('click', ()=> mostrar(b.dataset.tab)));
+// «Compartir» un SMS del banco desde Android: el service worker guarda el texto en el celular (nunca sale a internet) y aquí se lee una sola vez
+async function recibirCompartido(){
+  let t = ''; try{ const c = await caches.open('suite-compartido'), r = await c.match('./compartido'); if(r){ t = await r.text(); await c.delete('./compartido'); } }catch(e){}
+  agregar('mensaje', t ? {texto:t} : null);
+}
 (function inicio(){
   // Modo por defecto: quien ya tiene datos sigue viendo todo; quien llega nuevo empieza con lo esencial
   try{ if(!localStorage.getItem('suite_modo')){ let c = {}; try{ c = JSON.parse(localStorage.getItem('co_config')||'{}') || {}; }catch(e){}
     SuiteNav.ponerModo(localStorage.getItem('finanzas_app_v12') || (c.modo && c.modo!=='simple') ? 'completo' : 'simple'); } }catch(e){}
   const q = new URLSearchParams(location.search), app = q.get('app');
   mostrar(app==='calculadora' ? 'sueldo' : SECCIONES[app] ? app : 'hoy');
-  if(q.get('accion')==='agregar') agregar('gasto');
+  const acc = q.get('accion'); if(acc==='agregar') agregar('gasto'); else if(acc==='mensaje') agregar('mensaje'); else if(acc==='compartir') recibirCompartido();
   if(app || q.get('accion')) try{ history.replaceState(null, '', location.pathname); }catch(e){}   // al recargar se vuelve a Hoy
   const precargar = ()=> APPS.filter(a=>a!==actual).forEach(cargar);   // las otras apps quedan listas (y guardadas para uso sin conexión); la calculadora además le pasa tu sueldo a Hoy
   if('requestIdleCallback' in window) requestIdleCallback(precargar, {timeout:3000}); else setTimeout(precargar, 1500);
@@ -368,7 +373,7 @@ function importarTodo(file){
     if(!claves.length){ alert('El respaldo no contiene datos de las apps.'); return; }
     const tieneG = claves.includes('finanzas_app_v12'), nCalc = claves.filter(k=>k!=='finanzas_app_v12').length;
     const conSync = SuiteSync.estado().conectado;
-    const ok = await SuiteUI.confirmar('Se reemplazarán los datos actuales de todas las apps con los del archivo ('+(tieneG?'gastos + ':'')+nCalc+' bloques de la calculadora y de Hoy).'+(conSync ? ' Como la sincronización está activa, el cambio también llegará a tu Drive y a tus otros dispositivos.' : '')+' ¿Continuar?', {peligro:true});
+    const ok = await SuiteUI.confirmar('Se reemplazarán los datos actuales de todas las apps con los del archivo ('+(tieneG?'gastos + ':'')+nCalc+' bloques de Sueldo y de Hoy).'+(conSync ? ' Como la sincronización está activa, el cambio también llegará a tu Drive y a tus otros dispositivos.' : '')+' ¿Continuar?', {peligro:true});
     if(!ok) return;
     await reemplazarDatos(data.storage, claves);
     cerrarMenu(); toast('Datos restaurados en todas las apps ✓');
@@ -422,11 +427,11 @@ function construirMenu(){
   const seg = (act, val, ops)=>`<div class="s-seg" role="group">${ops.map(([v,l])=>`<button type="button" class="${v===val?'active':''}" aria-pressed="${v===val}" data-act="${act}" data-v="${v}">${l}</button>`).join('')}</div>`;
   const m = SuiteNav.modo();
   it.push(`<div class="grupo">Cómo se ve</div><div class="lista">
-    <div class="opc"><b>Cuánto detalle quieres</b>${seg('modo', m, [['simple','Simple'],['completo','Completo']])}<small>${m==='simple' ? 'Solo lo esencial: cuánto puedes gastar, en qué se va y qué debes. Nada se borra; lo demás vuelve con «Completo».' : 'Todo: gráficas, proyecciones, calendario, recargos, deducciones y renta.'}</small></div>
+    <div class="opc"><b>Cuánto detalle quieres</b>${seg('modo', m, [['simple','Simple'],['completo','Completo']])}<small>${m==='simple' ? 'Solo lo esencial: cuánto puedes gastar, en qué se va y qué debes. Nada se borra; lo demás vuelve con «Completo».' : 'Todo: gráficas, proyecciones, calendario, deducciones y renta.'}</small></div>
     <div class="opc"><b>Tema</b>${seg('tema', SuiteTema.get()||'', [['','Automático'],['light','Claro'],['dark','Oscuro']])}</div>
     <button type="button" class="item" role="switch" aria-checked="${SuiteNav.oculto()}" data-act="ocultar"><span class="ic">${ic(SuiteNav.oculto()?'ojo-no':'ojo')}</span><span>Ocultar los montos<small>Para abrir la app delante de otros. También con el ojo de arriba</small></span><span class="sw" aria-hidden="true"></span></button></div>`);
   it.push(`<div class="grupo">Tus secciones</div><div class="lista">`
-    + fila('aj-hoy','hoy','Hoy','Día de pago, gastos fijos, ingresos que esperas y cuentas del día a día')
+    + fila('aj-hoy','hoy','Hoy','Día de pago o quincena, gastos fijos, ingresos que esperas y cuentas del día a día')
     + fila('categorias','tag','Categorías de gastos','Crear, editar o quitar')
     + fila('bloques','sliders','Qué sale en el resumen','Elige y ordena las gráficas')
     + fila('aj-gastos','receipt','Gastos','Factura electrónica, historial en Excel (.csv) y borrar datos')
@@ -491,7 +496,7 @@ const AVISO_LEGAL = `<div class="sy-box"><b>Cómo funciona y qué debes saber</b
   <li>Tú eres responsable de tu cuenta de Google y de los dispositivos donde la uses. Puedes desconectar cuando quieras y borrar tu copia desde aquí.</li>
   <li>Datos personales (Ley 1581 de 2012): la información la administras tú, en tu dispositivo y en tu Drive; la app no la recolecta ni la envía a terceros distintos de Google.</li>
   <li>Es una herramienta personal de referencia: no es asesoría financiera, tributaria ni legal, y se ofrece «tal cual», sin garantías. Haz respaldos de vez en cuando.</li></ul>
-  <div style="margin-top:8px;"><a href="privacidad.html" target="_blank" rel="noopener" style="color:var(--accent); font-weight:600;">Política de privacidad</a></div></div>`;
+  <div style="margin-top:8px;"><a href="privacidad.html" target="_blank" rel="noopener" style="color:var(--text); font-weight:600;">Política de privacidad</a></div></div>`;
 function abrirSync(){ $('syncOverlay').hidden = false; sincronizarAtras(); SuiteSync.precargar(); pintarSync(); const c = $('syCerrar'); if(c) c.focus(); }
 function cerrarSync(){ $('syncOverlay').hidden = true; sincronizarAtras(); }
 async function pintarSync(){
@@ -556,10 +561,10 @@ setInterval(()=>{ if(!$('syncOverlay').hidden) pintarSync(); }, 30000);
 /* ---------- Recorrido de bienvenida ---------- */
 const TOUR = [
   {art:['hoy','plus'], t:'Abre, mira y anota', x:'Hoy te dice cuánto puedes gastar hasta tu próximo sueldo. El botón + de abajo registra un gasto desde cualquier pantalla y te deja donde estabas.'},
+  {art:['phone','check'], t:'Que lo escriba tu banco', x:'Copia el SMS de una compra, toca + y «Pegar el mensaje del banco»: el registro queda lleno. En Android basta con compartir el SMS con esta app.'},
   {art:['receipt','wallet','briefcase'], t:'Todo en una barra', x:'Gastos te muestra en qué se va la plata. Cuentas, lo que tienes y lo que debes. Sueldo, cuánto te llega de verdad cada mes.'},
   {art:['ojo-no','gear'], t:'A tu manera', x:'El ojo de arriba esconde los montos cuando hay gente cerca. En Ajustes eliges entre modo simple y completo.'},
-  {art:['shield'], t:'Tus datos son tuyos', x:'Todo se guarda en este dispositivo y la app no tiene servidores propios. Si quieres, sincronízala con tu Google Drive o descarga un respaldo desde Ajustes.'},
-  {art:['phone','cloud-off'], t:'Instálala y úsala sin internet', x:'Agrégala a tu pantalla de inicio y abre igual sin conexión. El tema claro u oscuro se cambia con un solo botón.'}
+  {art:['shield','cloud-off'], t:'Tus datos son tuyos', x:'Todo se guarda en este dispositivo y abre sin internet. Si quieres, desde Ajustes la sincronizas con tu Google Drive o descargas un respaldo.'}
 ];
 let tourIdx = 0;
 function abrirTour(i){

@@ -43,19 +43,30 @@
   function festivos(y){
     if(_fest[y]) return _fest[y];
     var s = {}, sum = function(d,n){ return new Date(d.getFullYear(), d.getMonth(), d.getDate()+n); }, lun = function(d){ var w = d.getDay(); return w===1 ? d : sum(d,(8-w)%7); }, p = pascua(y);
-    [new Date(y,0,1), lun(new Date(y,0,6)), lun(new Date(y,2,19)), sum(p,-3), sum(p,-2), new Date(y,4,1), lun(sum(p,39)), lun(sum(p,60)), lun(sum(p,68)),
-     lun(new Date(y,5,29)), new Date(y,6,20), new Date(y,7,7), lun(new Date(y,7,15)), lun(new Date(y,9,12)), lun(new Date(y,10,1)), lun(new Date(y,10,11)),
-     new Date(y,11,8), new Date(y,11,25)].forEach(function(d){ s[iso(d)] = 1; });
+    [[new Date(y,0,1),'Año Nuevo'], [lun(new Date(y,0,6)),'Reyes Magos'], [lun(new Date(y,2,19)),'San José'], [sum(p,-3),'Jueves Santo'], [sum(p,-2),'Viernes Santo'], [new Date(y,4,1),'Día del Trabajo'],
+     [lun(sum(p,39)),'Ascensión del Señor'], [lun(sum(p,60)),'Corpus Christi'], [lun(sum(p,68)),'Sagrado Corazón'], [lun(new Date(y,5,29)),'San Pedro y San Pablo'], [new Date(y,6,20),'Independencia'],
+     [new Date(y,7,7),'Batalla de Boyacá'], [lun(new Date(y,7,15)),'Asunción de la Virgen'], [lun(new Date(y,9,12)),'Día de la Diversidad'], [lun(new Date(y,10,1)),'Todos los Santos'],
+     [lun(new Date(y,10,11)),'Independencia de Cartagena'], [new Date(y,11,8),'Inmaculada Concepción'], [new Date(y,11,25),'Navidad']]
+      .concat(y>=2026 ? [[lun(new Date(y,6,9)),'Virgen de Chiquinquirá']] : [])   // Ley 2578 del 1 de junio de 2026: 9 de julio, trasladable al lunes
+      .forEach(function(x){ var k = iso(x[0]); s[k] = s[k] ? s[k]+' y '+x[1] : x[1]; });
     return (_fest[y] = s);
   }
   function habil(s){ var w = fecha(s).getDay(); return w!==0 && w!==6 && !festivos(+s.slice(0,4))[s]; }
+  function habilAntes(s){ var n = 0; while(!habil(s) && n<10){ s = masDias(s,-1); n++; } return s; }
   // Día de pago de un mes: el último día hábil (o el día que elijas); si cae en fin de semana o festivo, el hábil anterior
-  function diaDePago(y, m0, pago){
-    var d = (pago && pago.modo==='dia' && pago.dia>=1 && pago.dia<=31) ? pago.dia : 31, s = isoYMD(y, m0, d), n = 0;
-    while(!habil(s) && n<10){ s = masDias(s,-1); n++; }
-    return s;
+  function diaDePago(y, m0, pago){ return habilAntes(isoYMD(y, m0, (pago && pago.modo==='dia' && pago.dia>=1 && pago.dia<=31) ? pago.dia : 31)); }
+  // Días de pago de un mes (v47): uno (mensual o un viernes) o dos (quincena). i = año*12 + mes
+  function pagosDelMes(i, pago){
+    var y = Math.floor(i/12), m = i%12, md = pago && pago.modo;
+    if(md==='quincena'){ var a = habilAntes(isoYMD(y,m,pago.dia||15)), b = habilAntes(isoYMD(y,m,pago.dia2||30)); return a===b ? [a] : a<b ? [a,b] : [b,a]; }
+    if(md==='viernes'){ var u = isoYMD(y,m,31); return [habilAntes(masDias(u, -((fecha(u).getDay()+2)%7) - (pago.cual==='ultimo' ? 0 : 7)))]; }
+    return [diaDePago(y, m, pago)];
   }
-  function pagoDelMes(i, pago){ return diaDePago(Math.floor(i/12), i%12, pago); }
+  function pagoDesde(s, pago){ for(var i=mIdx(s)-1, k=0; k<5; k++){ var l = pagosDelMes(i+k, pago); for(var j=0; j<l.length; j++) if(l[j]>=s) return l[j]; } return s; }   // primer pago en s o después
+  function pagoTras(s, pago){ return pagoDesde(masDias(s,1), pago); }
+  function pagoAntes(s, pago){ for(var i=mIdx(s)+1, k=0; k<5; k++){ var l = pagosDelMes(i-k, pago); for(var j=l.length-1; j>=0; j--) if(l[j]<s) return l[j]; } return s; }
+  function pagoCercano(i, pago, dia){ var l = pagosDelMes(i, pago); if(l.length<2) return l[0]; var o = isoYMD(Math.floor(i/12), i%12, dia||1); return Math.abs(entre(l[0],o)) <= Math.abs(entre(l[1],o)) ? l[0] : l[1]; }
+  function esSegundaQuincena(s, pago){ var l = pagosDelMes(mIdx(s), pago); return l.length>1 && s===l[1]; }
 
   /* ---------- Configuración de Hoy (co_hoy) ---------- */
   var esObj = function(o){ return !!o && typeof o==='object' && !Array.isArray(o); };
@@ -65,7 +76,10 @@
   function limpiarConfig(raw){
     var c = esObj(raw) ? raw : {}, o = {v:1};
     var p = esObj(c.pago) ? c.pago : {};
-    o.pago = {modo: p.modo==='dia' ? 'dia' : 'ultimo_habil', dia: Math.min(31, Math.max(1, Math.round(numOk(p.dia, 30))))};
+    var q = p.modo==='quincena';
+    o.pago = {modo: ['dia','quincena','viernes'].indexOf(p.modo)>=0 ? p.modo : 'ultimo_habil', dia: Math.min(31, Math.max(1, Math.round(numOk(p.dia, q ? 15 : 30))))};
+    if(q) o.pago.dia2 = Math.min(31, Math.max(1, Math.round(numOk(p.dia2, 30))));
+    if(p.modo==='viernes') o.pago.cual = p.cual==='ultimo' ? 'ultimo' : 'penultimo';
     var s = esObj(c.salario) ? c.salario : {};
     o.salario = {fuente: ['auto','manual','ninguno'].indexOf(s.fuente)>=0 ? s.fuente : 'auto', monto: Math.max(0, r2(numOk(s.monto,0))), nombre: String(s.nombre||'').slice(0,60)};
     o.cuentas = {}; if(esObj(c.cuentas)) Object.keys(c.cuentas).forEach(function(k){ if(typeof c.cuentas[k]==='boolean') o.cuentas[idOk(k)] = c.cuentas[k]; });
@@ -82,6 +96,8 @@
     o.tarjetas = {}; if(esObj(c.tarjetas)) Object.keys(c.tarjetas).forEach(function(k){ var t = c.tarjetas[k]; if(esObj(t)){ var d = Math.round(numOk(t.dia,0)); o.tarjetas[idOk(k)] = d>=1 && d<=31 ? {dia:d} : {}; } });
     o.deudas = {}; if(esObj(c.deudas)) Object.keys(c.deudas).forEach(function(k){ var t = c.deudas[k]; if(esObj(t)){ var d = Math.round(numOk(t.dia,0)), x = {}; if(d>=1 && d<=31) x.dia = d; if(t.off===true) x.off = true; if(t.conSueldo===true) x.conSueldo = true; o.deudas[idOk(k)] = x; } });
     o.omitir = {}; if(esObj(c.omitir)) Object.keys(c.omitir).forEach(function(k){ if(c.omitir[k]===true && /^[\w.\-:]+\|\d{4}-\d{2}-\d{2}$/.test(k)) o.omitir[k] = true; });
+    o.dig = c.dig!==null && c.dig!=='' && Number.isInteger(Number(c.dig)) && Number(c.dig)>=0 && Number(c.dig)<=99 ? Number(c.dig) : null;   // dos últimos números del documento: solo para saber tu fecha de renta (o de PILA)
+    o.cuadreNo = c.cuadreNo===true;                                  // no recordar «cuadra tus saldos»
     o.semanaVista = DATE_RE.test(c.semanaVista) ? c.semanaVista : '';   // lunes de la última semana cuyo resumen ya viste
     o.descartados = (Array.isArray(c.descartados) ? c.descartados : []).filter(function(x){ return typeof x==='string' && x.length<=120; });
     return o;
@@ -148,41 +164,41 @@
 
   /* ---------- Período: de hoy al día antes del próximo sueldo ---------- */
   function esSalario(i, cfg){ if(i.noIngreso) return false; var n = norm(i.desc); return SALARIO_RE.test(n) || (!!cfg.salario.nombre && n===norm(cfg.salario.nombre)); }
-  function llegadaSueldo(D, cfg, pago, hasta){   // primer ingreso de sueldo desde 7 días antes del día de pago
-    var desde = masDias(pago, -7), l = D.incomes.filter(function(i){ return i.date>=desde && i.date<=hasta && esSalario(i, cfg); }).sort(function(a,b){ return a.date.localeCompare(b.date); });
+  function llegadaSueldo(D, cfg, pago, hasta){   // primer ingreso de sueldo desde 7 días antes del día de pago (en diciembre se adelanta: 15; en quincena: 5)
+    var desde = masDias(pago, cfg.pago.modo==='quincena' ? -5 : pago.slice(5,7)==='12' ? -15 : -7), l = D.incomes.filter(function(i){ return i.date>=desde && i.date<=hasta && esSalario(i, cfg); }).sort(function(a,b){ return a.date.localeCompare(b.date); });
     return l[0] || null;
   }
   function mesesEntre(a, b){ return (+b.slice(0,4) - +a.slice(0,4))*12 + (+b.slice(5,7) - +a.slice(5,7)); }   // 'AAAA-MM' → meses de a hasta b
   function montoSueldo(CR, cfg, pago){
     if(cfg.salario.fuente==='ninguno') return {monto:0, fuente:'ninguno', extras:[]};
+    var q = cfg.pago.modo==='quincena', seg = q && esSegundaQuincena(pago, cfg.pago), parte = function(n){ return q ? r2(n/2) : r2(n); };   // la calculadora publica el neto del mes
     var mes = CR && esObj(CR.meses) ? CR.meses[pago.slice(0,7)] : null;
     if(cfg.salario.fuente!=='manual' && esObj(mes) && Number(mes.neto)>0){
       var ex = [];
-      if(Number(mes.prima)>0) ex.push({nombre:'Prima', monto:r2(mes.prima)});
-      if(Number(mes.intereses)>0) ex.push({nombre:'Intereses de cesantías', monto:r2(mes.intereses)});
-      return {monto:r2(mes.neto), fuente:'calculadora', verificado:mes.verificado===true, extras:ex};
+      if(Number(mes.prima)>0 && (!q || (pago.slice(5,7)==='12' ? !seg : seg))) ex.push({nombre:'Prima', monto:r2(mes.prima)});
+      if(Number(mes.intereses)>0 && (!q || seg)) ex.push({nombre:'Intereses de cesantías', monto:r2(mes.intereses)});
+      return {monto:parte(mes.neto), fuente:'calculadora', verificado:mes.verificado===true, extras:ex};
     }
     // Cambio de año (o de mes) sin que la calculadora haya publicado ese mes todavía: se usa el último mes publicado de los dos
     // anteriores, marcado como estimado. Pasa en diciembre: el próximo pago es de enero y la calculadora publica un año a la vez.
     if(cfg.salario.fuente!=='manual' && CR && esObj(CR.meses)){
       var clave = pago.slice(0,7), ant = Object.keys(CR.meses).filter(function(k){ return k<clave && esObj(CR.meses[k]) && Number(CR.meses[k].neto)>0; }).sort().pop();
-      if(ant && mesesEntre(ant, clave)<=2) return {monto:r2(CR.meses[ant].neto), fuente:'calculadora', verificado:false, estimado:ant, extras:[]};
+      if(ant && mesesEntre(ant, clave)<=2) return {monto:parte(CR.meses[ant].neto), fuente:'calculadora', verificado:false, estimado:ant, extras:[]};
     }
     if(cfg.salario.monto>0) return {monto:cfg.salario.monto, fuente:'manual', extras:[]};
     return {monto:0, fuente:'desconocido', extras:[]};
   }
   function periodo(D, cfg, hoy){
-    var i = mIdx(hoy), P0 = pagoDelMes(i, cfg.pago);
-    if(P0 < hoy){ i++; P0 = pagoDelMes(i, cfg.pago); }
+    var P0 = pagoDesde(hoy, cfg.pago);
     var r = {hoyEsPago:false, atrasado:null};
     var lleg = llegadaSueldo(D, cfg, P0, hoy);
     if(lleg){                                                        // el sueldo de este pago ya llegó (a tiempo o adelantado): arranca el período siguiente
-      r.inicio = lleg.date > hoy ? hoy : lleg.date; r.llego = lleg; r.pagoAnterior = P0; r.pago = pagoDelMes(i+1, cfg.pago);
+      r.inicio = lleg.date > hoy ? hoy : lleg.date; r.llego = lleg; r.pagoAnterior = P0; r.pago = pagoTras(P0, cfg.pago);
       return r;
     }
-    var Pp = pagoDelMes(i-1, cfg.pago), llegP = llegadaSueldo(D, cfg, Pp, hoy);
+    var Pp = pagoAntes(P0, cfg.pago), llegP = llegadaSueldo(D, cfg, Pp, hoy);
     if(P0===hoy){                                                    // hoy es día de pago y aún no aparece registrado
-      r.hoyEsPago = true; r.inicio = hoy; r.pagoAnterior = P0; r.pago = pagoDelMes(i+1, cfg.pago); return r;
+      r.hoyEsPago = true; r.inicio = hoy; r.pagoAnterior = P0; r.pago = pagoTras(P0, cfg.pago); return r;
     }
     r.pago = P0; r.pagoAnterior = Pp;
     if(llegP){ r.inicio = llegP.date; r.llego = llegP; }
@@ -196,7 +212,7 @@
     var out = [], a = mIdx(desde)-1, b = mIdx(hasta)+1, anc = item.ancla ? mIdx(item.ancla+'-01') : null;
     for(var m=a; m<=b; m++){
       if(item.periodo>1 && anc!==null && (((m-anc)%item.periodo)+item.periodo)%item.periodo!==0) continue;
-      out.push(item.conSueldo ? pagoDelMes(m, pago) : isoYMD(Math.floor(m/12), m%12, item.dia));   // «lo pago con el sueldo»: cae el día de pago y es del período que ese sueldo abre
+      out.push(item.conSueldo ? pagoCercano(m, pago, item.dia) : isoYMD(Math.floor(m/12), m%12, item.dia));   // «lo pago con el sueldo»: cae el día de pago y es del período que ese sueldo abre
     }
     return out;
   }
@@ -210,9 +226,9 @@
   }
   // Ventanas de sueldo a sueldo: la actual y las anteriores (cada una empieza el día que llegó ese sueldo, o su día de pago)
   function ventanasPeriodo(D, cfg, P, n){
-    var out = [{ini:P.inicio, fin:masDias(P.pago,-1)}], ini = P.inicio, idx = mIdx(P.pagoAnterior || P.inicio);
+    var out = [{ini:P.inicio, fin:masDias(P.pago,-1)}], ini = P.inicio, pk = P.pagoAnterior || P.inicio;
     for(var k=1; k<=n; k++){
-      var pk = pagoDelMes(idx-k, cfg.pago); if(pk >= ini) continue;
+      pk = pagoAntes(pk, cfg.pago); if(pk >= ini) continue;
       var ll = llegadaSueldo(D, cfg, pk, masDias(ini,-1)), s0 = ll && ll.date < ini ? ll.date : pk;
       out.push({ini:s0, fin:masDias(ini,-1)}); ini = s0;
     }
@@ -308,12 +324,15 @@
       else { var mf = mIdx(fin); venc.push({E:fin, S: (c && c <= +fin.slice(8,10)) ? mf : mf-1, supuesto:true}); }
       var compras = D.expenses.filter(function(e){ return e.accountId===a.id; });
       var pagos = D.transfers.filter(function(t){ return t.toId===a.id && !esTarjeta(D.acc[t.fromId]); });
+      // los intereses que pagas con la tarjeta quedan en Gastos como «Intereses y cargos · <tarjeta>»: la cuota apartada ya los traía, así que también la cubren
+      var nomT = norm(a.name), ints = D.expenses.filter(function(e){ var d = norm(e.desc); return e.catId==='costos_financieros' && !esTarjeta(D.acc[e.accountId]) && d.indexOf('intereses y cargos')===0 && nomT && d.slice(-nomT.length)===nomT; });
       var previo = 0, detPrevio = [];
       venc.forEach(function(v){
         var corte = c ? isoYMD(Math.floor(v.S/12), v.S%12, c) : isoYMD(Math.floor(v.S/12), v.S%12, 31);
         var bruto = 0;
         compras.forEach(function(e){ if(e.date>=P.inicio) return; var n = e.cuotas||1, m0 = primerMesCuota(a,e); if(v.S>=m0 && v.S<m0+n) bruto += cuotaValor(a,e); });
         var pagAntes = suma(pagos.filter(function(t){ return t.date>corte && t.date<P.inicio; }), function(t){ return t.amount; });
+        pagAntes = r2(pagAntes + Math.min(Math.max(0, bruto-pagAntes), suma(ints.filter(function(e){ return e.date>corte && e.date<P.inicio; }), function(e){ return e.amount; })));
         var p = r2(Math.max(0, bruto - pagAntes)); previo += p;
         detPrevio.push({vence:v.E, mes:mKey(v.S), bruto:r2(bruto), pagadoAntes:pagAntes, pendiente:p, supuesto:!!v.supuesto});
       });
@@ -321,7 +340,8 @@
       var avances = D.transfers.filter(function(t){ return t.fromId===a.id && t.date>=P.inicio && t.date<=fin && !esTarjeta(D.acc[t.toId]); });
       var pagosPer = pagos.filter(function(t){ return t.date>=P.inicio && t.date<=fin; });
       var bruto = r2(previo + suma(enPer, function(x){ return x.valor; }) + suma(avances, function(t){ return t.amount; }));
-      var pagado = suma(pagosPer, function(t){ return t.amount; });
+      var pagado = suma(pagosPer, function(t){ return t.amount; }), resta = r2(Math.max(0, bruto - pagado));
+      ints.forEach(function(e){ if(e.date<P.inicio || e.date>fin || !(resta>0)) return; e._tj = Math.min(resta, e.amount); resta = r2(resta - e._tj); pagado = r2(pagado + e._tj); });   // esa parte ya estaba apartada: no es gasto del día a día
       var deudaFin = Math.max(0, -(saldoFin[a.id]||0));
       var comp = r2(Math.min(Math.max(0, bruto - pagado), deudaFin));
       if(!(bruto>0) && !(pagado>0) && !(deudaFin>0)) return;
@@ -345,11 +365,12 @@
 
     var P = periodo(D, cfg, hoy), fin = masDias(P.pago,-1);
     R.inicio = P.inicio; R.fin = fin; R.pago = P.pago; R.dias = entre(hoy, P.pago); R.diasPeriodo = entre(P.inicio, P.pago); R.diaN = entre(P.inicio, hoy) + 1;
-    R.hoyEsPago = P.hoyEsPago; R.sueldoAtrasado = P.atrasado; R.llego = P.llego ? {date:P.llego.date, amount:P.llego.amount, desc:P.llego.desc} : null;
+    var conHistoria = function(f){ var t = function(x){ return x.date<f; }; return D.expenses.some(t) || D.incomes.some(t) || D.transfers.some(t); };   // quien empieza hoy no tiene «ayer» ni sueldos sin registrar
+    R.hoyEsPago = P.hoyEsPago; R.sueldoAtrasado = P.atrasado && conHistoria(P.atrasado) ? P.atrasado : null; R.llego = P.llego ? {date:P.llego.date, amount:P.llego.amount, desc:P.llego.desc} : null;
     R.sueldo = montoSueldo(CR, cfg, P.pago); R.sueldo.fecha = P.pago;
     R.sueldoHoy = P.hoyEsPago ? montoSueldo(CR, cfg, hoy) : null;
-    var mPrev = CR && esObj(CR.meses) ? CR.meses[mKey(mIdx(P.pago)-1)] : null;   // ¿el próximo sueldo llega distinto al anterior? (p. ej. cambios de ley en enero)
-    R.sueldoCambio = (R.sueldo.fuente==='calculadora' && !R.sueldo.estimado && esObj(mPrev) && Number(mPrev.neto)>0) ? r2(R.sueldo.monto - Number(mPrev.neto)) : 0;
+    var antP = pagoAntes(P.pago, cfg.pago), sPrev = antP.slice(0,7)!==P.pago.slice(0,7) ? montoSueldo(CR, cfg, antP) : null;   // ¿el próximo sueldo llega distinto al anterior? (p. ej. cambios de ley en enero)
+    R.sueldoCambio = (R.sueldo.fuente==='calculadora' && !R.sueldo.estimado && sPrev && sPrev.fuente==='calculadora' && !sPrev.estimado) ? r2(R.sueldo.monto - sPrev.monto) : 0;
 
     var sHoy = saldosHasta(D, hoy), sFin = saldosHasta(D, fin), sAyer = saldosHasta(D, masDias(hoy,-1));
     R.cuentasDia = noTarjeta.filter(function(a){ return diaIds[a.id]; }).map(function(a){ return {id:a.id, nombre:a.name||'Cuenta', tipo:a._tipo, hoy:sHoy[a.id], fin:sFin[a.id]}; });
@@ -383,8 +404,8 @@
 
     // ---- gasto variable: lo que no es fijo, ni cuota de deuda; con tarjeta cuenta en el día de la compra (a cuotas, la primera)
     var tjVal = {}; TJ.forEach(function(t){ t.enPeriodo.forEach(function(x){ tjVal[x.id] = x.valor; }); });
-    var esVariable = function(e){ return !FJ.usados[e.id] && (diaIds[e.accountId] || esTarjeta(D.acc[e.accountId])); };
-    var valorVar = function(e){ return esTarjeta(D.acc[e.accountId]) ? (tjVal[e.id]!==undefined ? tjVal[e.id] : cuotaValor(D.acc[e.accountId], e)) : e.amount; };
+    var esVariable = function(e){ return !FJ.usados[e.id] && !(e._tj >= e.amount-0.5) && (diaIds[e.accountId] || esTarjeta(D.acc[e.accountId])); };
+    var valorVar = function(e){ return esTarjeta(D.acc[e.accountId]) ? (tjVal[e.id]!==undefined ? tjVal[e.id] : cuotaValor(D.acc[e.accountId], e)) : r2(e.amount - (e._tj||0)); };
     var varDe = function(f){ return D.expenses.filter(function(e){ return e.date===f && esVariable(e); }); };
     var gHoy = varDe(hoy);
     R.gastoHoy = suma(gHoy, valorVar);
@@ -463,7 +484,7 @@
     var cuenta = function(c){ return R.limita==='caja' || c.flujo; };
     R.cambiosHoy = cambios(hoy);
     var ayer = masDias(hoy,-1);
-    if(ayer >= P.inicio && !P.hoyEsPago){
+    if(ayer >= P.inicio && !P.hoyEsPago && conHistoria(hoy)){
       var gAyer = suma(varDe(ayer), valorVar), cAyer = cambios(ayer);
       var delta = suma(R.cambiosHoy.filter(cuenta), function(c){ return c.delta; }) + suma(cAyer.filter(cuenta), function(c){ return c.delta; });
       var libreAyer = r2(R.libreInicioHoy + gAyer - delta), presAyer = libreAyer>0 ? r2(libreAyer/(R.dias+1)) : 0;
@@ -472,7 +493,7 @@
 
     R.cierre = null;
     if(R.colchonIni!==null && R.diaN<=3 && P.pagoAnterior){
-      var Ppp = pagoDelMes(mIdx(P.pagoAnterior)-1, cfg.pago), lp = llegadaSueldo(D, cfg, Ppp, masDias(P.inicio,-1)), iniPrev = lp ? lp.date : Ppp;
+      var Ppp = pagoAntes(P.pagoAnterior, cfg.pago), lp = llegadaSueldo(D, cfg, Ppp, masDias(P.inicio,-1)), iniPrev = lp ? lp.date : Ppp;
       if(iniPrev < P.inicio && hayHistoria(iniPrev)){
         var antes = Math.max(0, saldoDiaEn(masDias(iniPrev,-1))), alAhorro = 0;
         D.transfers.forEach(function(t){ if(t.date<iniPrev || t.date>=P.inicio) return; if(diaIds[t.fromId] && esReserva(t.toId)) alAhorro += t.amount; else if(diaIds[t.toId] && esReserva(t.fromId)) alAhorro -= t.amount; });
@@ -524,8 +545,8 @@
       t.avances.forEach(function(v){ if(v.date===dia) out.push({tipo:'avance', delta:0, texto:`Avance de ${t.nombre} por ${fmt(v.amount)}: entró a tu cuenta, pero es deuda. No sube lo que puedes gastar.`, monto:0}); });
       var pd = t.pagos.filter(function(p){ return p.date===dia; }), ult = t.pagos.reduce(function(m,p){ return p.date>m ? p.date : m; }, '');
       if(pd.length){
-        var exc = ult===dia ? t.exceso : 0, tot = suma(pd, function(p){ return p.amount; });
-        out.push({tipo:'pago_tarjeta', delta:-exc, texto: exc>0 ? `Pagaste ${fmt(tot)} de ${t.nombre}: ${fmt(exc)} son más de lo que vencía antes de tu sueldo (bien para tu deuda, pero sale de tu plata del día a día).` : `Pagaste ${fmt(tot)} de ${t.nombre}. Ya estaba apartado, así que no cambia lo que puedes gastar.`, monto:-exc});
+        var tot = suma(pd, function(p){ return p.amount; }), exc = ult===dia ? Math.min(t.exceso, tot) : 0;
+        out.push({tipo:'pago_tarjeta', delta:-exc, texto: exc>0 ? `Pagaste ${fmt(tot)} de ${t.nombre}: ${Math.abs(exc-tot)<1 ? 'es más de lo que vencía' : fmt(exc)+' son más de lo que vencía'} antes de tu sueldo. Bien para tu deuda, pero sale de tu plata del día a día.` : `Pagaste ${fmt(tot)} de ${t.nombre}. Ya estaba apartado, así que no cambia lo que puedes gastar.`, monto:-exc});
       }
     });
     D.adjustments.forEach(function(j){ if(j.date===dia && diaIds[j.accountId]) out.push({tipo:'ajuste', delta:j.amount, texto:`Ajustaste el saldo de ${(D.acc[j.accountId]||{}).name||'una cuenta'} en ${j.amount>0?'+':''}${fmt(j.amount)}.`, monto:j.amount}); });
@@ -584,7 +605,9 @@
       if(R.hormiga.total>0) ideas.push(`los gastos hormiga van en ${fmt(R.hormiga.total)}`);
       add('mal', `Te faltan ${fmt(R.deficit)} para cubrir todo hasta el pago del ${fCorta(R.pago)}. Hoy no hay presupuesto para gastos del día a día.`+(ideas.length ? ' Para cuadrar: '+ideas.join('; ')+'.' : ''));
     } else if(R.quedaHoy < 0){
-      add('mal', `Hoy te pasaste ${fmt(-R.quedaHoy)}. No pasa nada grave: se reparte entre los ${R.dias-1>0 ? R.dias-1+' días que quedan' : 'días que quedan'} y mañana tendrás ≈${fmt0(R.manana||0)} por día.`);
+      add('mal', `Hoy te pasaste ${fmt(-R.quedaHoy)}. `+(R.dias<=1 ? 'Hoy termina el período y mañana te pagan: ese pedazo sale de tu próximo sueldo.'
+        : R.dias===2 ? `Se descuenta de mañana, el último día antes del pago: te quedarían ≈${fmt0(R.manana||0)}.`
+        : `No pasa nada grave: se reparte entre los ${R.dias-1} días que quedan y mañana tendrás ≈${fmt0(R.manana||0)} por día.`));
     }
     if(R.ayer && Math.abs(R.ayer.diferencia) >= 1){
       if(R.ayer.presupuesto<=0 && R.ayer.gasto>0) add('ojo', `Ayer gastaste ${fmt(R.ayer.gasto)} cuando ya no había presupuesto libre: eso agranda lo que falta para llegar al pago.`);
@@ -608,7 +631,7 @@
     });
     if(R.sueldoCambio <= -Math.max(50000, 0.02*R.sueldo.monto) && !R.hoyEsPago){
       var nuevoAnio = R.pago.slice(5,7)==='01';
-      add('info', `Ojo con tu próximo sueldo (${fCorta(R.pago)}): según la Calculadora llega ≈${fmt0(-R.sueldoCambio)} menos que el anterior${nuevoAnio ? `, en buena parte por los cambios de ley de ${R.pago.slice(0,4)} (el detalle está en la Calculadora)` : ''}. No cambia lo de hoy: Hoy reparte lo que ya tienes, pero el próximo período arranca con menos.`);
+      add('info', `Ojo con tu próximo sueldo (${fCorta(R.pago)}): llega ≈${fmt0(-R.sueldoCambio)} menos que el anterior${nuevoAnio ? `, en buena parte por los cambios de ley de ${R.pago.slice(0,4)} (el detalle está en Sueldo)` : ''}. No cambia lo de hoy: Hoy reparte lo que ya tienes, pero el próximo período arranca con menos.`);
     }
     TJ_avisos(R, add);
     var umbral = R.presupuestoHoy || R.tipico || 0;
@@ -649,6 +672,7 @@
       var prom = r2(suma(sumas)/sumas.length), mx = Math.max.apply(null, sumas), mn = Math.min.apply(null, sumas);
       var dias = []; usar.forEach(function(m){ porMes[m].forEach(function(e){ dias.push(+e.date.slice(8,10)); }); }); dias.sort(function(a,b){ return a-b; });
       var x = D.sub[k];
+      if(x.sub.nivel!=='debo' && mx-mn > prom*0.35) return;            // «Compras online» o «Salidas» de valores muy distintos no son un fijo, aunque pasen cada mes
       fijos.push({clave:'f:'+k, catId:k.split('/')[0], subId:k.split('/')[1], nombre:x.sub.name, cat:x.cat.name, nivel:x.sub.nivel, periodo:periodo, ancla: periodo>1 ? mKey(mesesCon[mesesCon.length-1]) : '',
         dia:dias[Math.floor(dias.length/2)], monto: mx-mn <= prom*0.05 ? r2(sumas[sumas.length-1]) : prom, modo: mx-mn <= prom*0.05 ? 'fijo' : 'variable', meses:usar.length});
     });
@@ -681,7 +705,39 @@
     return {monto:monto, impacto:impacto, cuota:cuota, cuotas:n, total:total, intereses:intereses, libre:libre, presupuesto:pres, manana:manana, veredicto:veredicto, falta: libre<0 ? r2(-libre) : 0};
   }
 
-  var API = {calcular:calcular, simular:simular, limpiarConfig:limpiarConfig, diaDePago:diaDePago, habil:habil, festivos:festivos,
+  /* ---------- Fechas de Colombia que mueven tu bolsillo (v47) ----------
+     Laborales solo si tienes contrato (la calculadora lo publica); la renta, con los dos últimos dígitos del documento. */
+  function habilN(y, m0, n){ var s = isoYMD(y,m0,1), c = 0; for(;;){ if(habil(s)){ c++; if(c===n) return s; } s = masDias(s,1); } }
+  // Renta de personas naturales (Decreto 2229 de 2023): agosto desde el 7.º día hábil (01–26), septiembre desde el 1.º (27–66), octubre desde el 1.º (67–00)
+  function fechaRenta(y, dig){
+    dig = Math.round(Number(dig)); if(!(dig>=0 && dig<=99)) return null; var g = Math.ceil((dig===0 ? 100 : dig)/2);
+    return g<=13 ? habilN(y,7,6+g) : g<=33 ? habilN(y,8,g-13) : habilN(y,9,g-33);
+  }
+  // PILA de independientes (Decreto 1990 de 2016): día hábil 2 al 16 según los dos últimos dígitos
+  function diaPila(dig){ dig = Math.round(Number(dig)); var t = [7,14,21,28,35,42,49,56,63,69,75,81,87,93,99]; for(var i=0;i<t.length;i++) if(dig<=t[i]) return i+2; return null; }
+  function fechasClave(hoy, CR, dias){
+    var y = +hoy.slice(0,4), fin = masDias(hoy, dias||75), L = [], c = esObj(CR) ? CR : {}, per = esObj(c.persona) ? c.persona : {}, mes = function(k){ return esObj(c.meses) && esObj(c.meses[k]) ? c.meses[k] : {}; };
+    var add = function(f, t, d, x){ if(f>=hoy && f<=fin) L.push(Object.assign({f:f, titulo:t, detalle:d, dias:entre(hoy,f)}, x||{})); };
+    var dig = per.dig===undefined || per.dig===null || per.dig==='' ? null : Number(per.dig);
+    [y, y+1].forEach(function(a){
+      if(per.tipo!=='contratista' && per.contrato!==false){
+        add(a+'-01-31', 'Intereses de cesantías', 'Tu empresa te los debe pagar ese día o antes', {monto:Number(mes(a+'-01').intereses)||0, tipo:'entra'});
+        add(a+'-02-14', 'Cesantías al fondo', 'Tu empresa las debe consignar ese día o antes', {monto:Number(mes(a+'-02').cesantias)||0, tipo:'fondo'});
+        add(a+'-06-30', 'Prima de mitad de año', 'Te la deben pagar ese día o antes', {monto:Number(mes(a+'-06').prima)||0, tipo:'entra'});
+        add(a+'-12-20', 'Prima de Navidad', 'Te la deben pagar ese día o antes', {monto:Number(mes(a+'-12').prima)||0, tipo:'entra'});
+      } else if(per.tipo==='contratista' && dig!==null){ for(var m=0;m<12;m++) add(habilN(a,m,diaPila(dig)), 'Planilla PILA', 'Último día según tu documento', {tipo:'sale'}); }
+      if(dig!==null && (esObj(per.declara) ? per.declara[a-1] : per.declara)!==false) add(fechaRenta(a,dig), 'Declaración de renta del '+(a-1), 'Tu último día para presentarla y pagar', {tipo:'renta'});
+      if(a===2027){
+        add('2027-04-01', 'Empieza la reforma pensional', 'Cambia el aporte al fondo de solidaridad; Sueldo ya lo tiene en cuenta', {tipo:'ley'});
+        add('2027-07-01', 'Domingos y festivos al 100 %', 'Sube el recargo por trabajarlos (Ley 2466)', {tipo:'ley'});
+      }
+    });
+    var fest = Object.assign({}, festivos(y), festivos(y+1)), prox = Object.keys(fest).filter(function(f){ var w = fecha(f).getDay(); return f>=hoy && w!==0 && w!==6; }).sort()[0];
+    L.sort(function(a,b){ return a.f.localeCompare(b.f); });
+    return {lista:L, festivo: prox ? {f:prox, nombre:fest[prox], dias:entre(hoy,prox), puente:[1,5].indexOf(fecha(prox).getDay())>=0} : null};
+  }
+
+  var API = {calcular:calcular, simular:simular, limpiarConfig:limpiarConfig, diaDePago:diaDePago, pagosDelMes:pagosDelMes, pagoDesde:pagoDesde, habil:habil, festivos:festivos, fechasClave:fechasClave, fechaRenta:fechaRenta, diaPila:diaPila, habilN:habilN,
     util:{iso:iso, masDias:masDias, entre:entre, fCorta:fCorta, fLarga:fLarga, fmt:fmt, fmt0:fmt0, norm:norm, r2:r2, MESES:MESES}};
   root.HoyMotor = API;
   if(typeof module!=='undefined' && module.exports) module.exports = API;

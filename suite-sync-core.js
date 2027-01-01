@@ -55,6 +55,7 @@
     // Uno borró y el otro modificó: se CONSERVA lo modificado (nunca se pierde un dato por un conflicto)
     if(b!==undefined && l===undefined && r!==undefined) return r;
     if(b!==undefined && r===undefined && l!==undefined) return l;
+    if(ruta[ruta.length-1]==='cuadre' && typeof l==='string' && typeof r==='string') return l>r ? l : r;   // fecha del último cuadre de saldos: vale la más reciente
     ctx.conflictos++;                  // cambió lo mismo en los dos lados: gana este dispositivo
     return l;
   }
