@@ -636,8 +636,8 @@
 
         <section class="card" data-vista="contrato" id="sec-contrato" data-colapsable="contrato">
       <h2 class="sec-head">Tu contrato</h2>
-      <div class="modo-switch" role="group" aria-label="Nivel de detalle"><button type="button" id="modoSimple" aria-pressed="false">Simple</button><button type="button" id="modoAvanzado" aria-pressed="false">Completo</button></div>
-      <p class="hint" id="modoHint" style="margin-top:-.4rem;"></p>
+      <div class="modo-switch" role="group" aria-label="Nivel de detalle" hidden><button type="button" id="modoSimple" aria-pressed="false">Simple</button><button type="button" id="modoAvanzado" aria-pressed="false">Completo</button></div>
+      <p class="hint" id="modoHint" hidden></p>
       <div class="grid2">
         <div class="field">
           <label for="salarioBase">Salario mensual actual (COP)</label>
@@ -1309,6 +1309,7 @@ function renderAumentos(){
   const quitar = histSal.map((h,i)=>`<button type="button" class="small-del" data-quitar-aum="${i}">Quitar el ${h.motivo} del ${fechaCorta(diaSiguiente(h.hasta))}</button>`).join('');
   box.innerHTML = `<div class="aum-box"><div class="aum-tit">Tu historial de salario</div>${filas}<div class="aum-quitar">${quitar}</div></div>`;
 }
+window.__cerrarVentana = x=>{ if(x.id==='asistente') cerrarAsistente(); else if(x.id==='modalAumento') cerrarAumento(); else if(x.id==='modalGestor') cerrarModalGestor(); else x.hidden = true; };   // botón Atrás
 function cerrarAumento(){ $('modalAumento').hidden = true; $('modalAumento').innerHTML = ''; }
 function abrirAumento(){
   const box = $('modalAumento'), actual = getMoney('salarioBase'), hoy = new Date(), sig = isoDe(new Date(hoy.getFullYear(), hoy.getMonth()+1, 1));

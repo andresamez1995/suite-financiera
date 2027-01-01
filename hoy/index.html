@@ -35,6 +35,9 @@ main{flex:1 1 auto; min-height:0; overflow-y:auto; overscroll-behavior:contain; 
 
 .proposito{display:flex; gap:12px; align-items:flex-start; width:100%; text-align:left; background:none; border:0; border-left:3px solid var(--accent); color:var(--text); font-size:14px; line-height:1.45; padding:6px 12px; margin:0 0 16px; cursor:pointer;} .proposito svg{display:none;} .proposito span{flex:1; min-width:0; overflow-wrap:anywhere;} .proposito small{display:block; color:var(--text-dim); font-size:12px;}
 .hero-acc{display:flex; gap:8px; margin-top:14px;} .hero-acc .btn{flex:1 1 auto; padding:10px 8px; white-space:nowrap; justify-content:center;} .btn-secondary{background:var(--surface-2); color:var(--text);}
+/* Lo que sigue */
+.sigue{margin:4px 2px 18px;} .sigue-t{display:flex; justify-content:space-between; align-items:center; min-height:44px;} .sigue-t h3{margin:0; font-size:17px; letter-spacing:-.01em;} .sigue-t button{border:0; background:none; color:var(--accent); font:inherit; font-size:13.5px; font-weight:600; min-height:44px; cursor:pointer;}
+.sigue .fila{gap:10px;} .sigue .fila:last-child{border-bottom:0;} .sig-b{flex:0 0 auto; min-width:72px; min-height:40px; border:0; border-radius:12px; background:var(--surface-2); color:var(--text); font:inherit; font-size:13.5px; font-weight:600; cursor:pointer;} .sig-b.in{background:color-mix(in srgb,var(--accent) 14%,transparent); color:var(--accent);}
 /* Número grande */
 .hero{position:relative; overflow:hidden;}
 .hero .lbl{font-size:13px; font-weight:600; color:var(--text-dim); display:flex; align-items:center; gap:8px;}
@@ -253,6 +256,7 @@ function pintar(){
   if(!R.ok){ v.innerHTML = pantallaVacia(); return; }
   const h = [];
   h.push(heroHTML());
+  h.push(sigueHTML());
   h.push(semanaHTML());
   if(leer(CFG_KEY, null)===null) h.push(bienvenidaHTML());
   h.push(mensajesHTML());
@@ -283,6 +287,27 @@ function propositoHTML(){
   const [y,m] = hoyISO().split('-').map(Number), pk = m===1 ? (y-1)+'-12' : y+'-'+String(m-1).padStart(2,'0');
   const c = G.cierres && G.cierres[pk]; if(!c || !c.nota) return '';
   return `<button type="button" class="proposito" data-act="ir-gastos">${ic('swap',18)}<span><small>Tu propósito de este mes</small>${esc(c.nota)}</span></button>`;
+}
+// Lo que sigue: lo atrasado y lo de los próximos días, con el botón para registrarlo ya lleno
+function loQueSigue(){
+  const l = [], lim = U.masDias(R.hoy, 7);
+  R.fijos.forEach(f=>{ if(f.estado==='pagado' || f.estado==='omitido' || !(f.falta>0)) return; l.push({t:'fijo', k:f.clave, f:f.fecha, n:f.nombre, v:f.falta, aprox:f.modo!=='fijo', sale:true, mal:f.estado==='atrasado', suma:f.modo==='suma'}); });
+  R.tarjetas.forEach(t=>{ if(!(t.compromiso>0)) return; const d = (t.detPrevio||[]).filter(x=>!x.supuesto && x.pendiente>0).map(x=>x.vence).sort()[0]; if(d && t.previo>t.pagado) l.push({t:'tarjeta', k:t.id, f:d, n:'Tarjeta '+t.nombre, v:Math.min(t.compromiso, t.previo-t.pagado), sale:true, mal:d<R.hoy}); });
+  R.esperados.forEach(x=>{ if(x.estado==='recibido') return; if(x.estado==='atrasado' || x.desde<=lim) l.push({t:'llega', k:x.clave, f:x.fecha, n:x.nombre, v:x.monto, aprox:true, mal:x.estado==='atrasado'}); });
+  l.sort((a,b)=>a.f.localeCompare(b.f));
+  const cerca = l.filter(x=>x.mal || (x.f<=lim && !x.suma)); return (cerca.length ? cerca : l.filter(x=>!x.suma).slice(0,1)).slice(0,4);
+}
+function cuandoEs(f){ const d = Math.round((new Date(f+'T12:00')-new Date(R.hoy+'T12:00'))/864e5); return d===0 ? 'hoy' : d===1 ? 'mañana' : d>1 ? `en ${d} días · ${U.fCorta(f)}` : `desde el ${U.fCorta(f)}`; }
+function sigueHTML(){
+  const l = loQueSigue(); if(!l.length) return '';
+  return `<section class="sigue"><div class="sigue-t"><h3>Lo que sigue</h3>${SuiteNav.modo()==='simple' ? '' : `<button type="button" data-act="ver-todo">Ver todo</button>`}</div>${l.map(x=>`<div class="fila"><span class="fx"><span class="ft">${esc(x.n)}</span><span class="fm"${x.mal ? ' style="color:var(--danger)"' : ''}>${x.mal ? (x.sale ? 'Sin pagar ' : 'Lo esperabas ') : ''}${esc(cuandoEs(x.f))}</span></span><span class="fv">${x.aprox?'≈':''}${fmt0(x.v)}</span><button type="button" class="sig-b${x.sale?'':' in'}" data-act="pagar" data-t="${x.t}" data-k="${esc(x.k)}" aria-label="${x.sale?'Registrar el pago de':'Registrar que llegó'} ${esc(x.n)}">${x.sale?'Pagar':'Llegó'}</button></div>`).join('')}</section>`;
+}
+function pagar(t, k){
+  let tipo = 'gasto', pre = null;
+  if(t==='fijo'){ const f = R.fijos.find(x=>x.clave===k); if(f) pre = {titulo:'Registrar pago', catId:f.catId, subId:f.subId, monto:f.modo==='suma' ? 0 : f.falta}; }
+  else if(t==='tarjeta'){ const c = R.tarjetas.find(x=>x.id===k); tipo = 'transfer'; if(c) pre = {titulo:'Pagar '+c.nombre, toId:c.id, monto:c.previo>c.pagado ? Math.min(c.compromiso, c.previo-c.pagado) : c.compromiso}; }
+  else { const i = R.esperados.find(x=>x.clave===k); tipo = 'ingreso'; if(i) pre = {titulo:'Llegó la plata', desc:i.nombre, monto:i.monto}; }
+  if(pre) SuiteNav.enviar({suite:'agregar', tipo, pre});
 }
 function pantallaVacia(){
   if(R.motivo==='sin_cuentas_dia') return `<div class="card"><h3>${ic('wallet',20)} Elige tus cuentas del día a día</h3><div class="sub">Ninguna cuenta está marcada para el día a día. Elige en Ajustes cuáles usas para tus gastos de todos los días (banco, efectivo…).</div><div class="aj-acc"><button class="btn btn-primary" data-act="ajustes">Abrir Ajustes</button></div></div>`;
@@ -315,7 +340,6 @@ function heroHTML(){
     <div class="hero-acc"><button type="button" class="btn btn-primary" data-act="registrar">${ic('plus',18)} Registrar gasto</button><button type="button" class="btn btn-secondary" data-act="registrar" data-tipo="ingreso">Me llegó plata</button></div>
     <div class="chips">
       <span class="chip">${ic('calendar',15)} Pago: <b>${esc(U.fCorta(R.pago))}</b>${sueldo ? ' · '+sueldo : ''}</span>
-      <span class="chip">${ic('hoy',15)} Faltan <b>${R.dias}</b> ${R.dias===1?'día':'días'}</span>
       ${R.tipico ? `<span class="chip">${ic(R.presupuestoHoy>=R.tipico?'sube':'baja',15)} Un día normal: <b>${fmt0(R.tipico)}</b></span>` : ''}
       ${PR && !PR.todo && !def ? `<span class="chip">${ic('baja',15)} Alcanza hasta: <b>${PR.alcanzaHasta < R.hoy ? 'hoy no' : esc(U.fCorta(PR.alcanzaHasta))}</b></span>` : ''}
     </div>
@@ -335,7 +359,7 @@ function bienvenidaHTML(){
 function mensajesHTML(){
   const l = R.mensajes; if(!l.length) return '';
   return `<div class="card"><h3>${ic('info',20)} Lo de hoy</h3>${l.map(m=>`<div class="msg ${m.nivel}"><span class="mi">${ic(ICON_MSG[m.nivel]||'info',17)}</span><div>${esc(m.texto)}${
-    m.fijo ? `<div class="acc"><button class="btn btn-sec btn-mini" data-act="omitir" data-k="${esc(m.fijo)}">Ya lo pagué (no lo registré)</button><button class="btn btn-sec btn-mini" data-act="ir-gastos">Registrar en Gastos</button></div>` : ''}${
+    m.fijo ? `<div class="acc"><button class="btn btn-sec btn-mini" data-act="omitir" data-k="${esc(m.fijo)}">Ya lo pagué (no lo registré)</button><button class="btn btn-sec btn-mini" data-act="pagar" data-t="fijo" data-k="${esc(m.fijo)}">Registrar el pago</button></div>` : ''}${
     m.ajuste==='tarjetas' ? `<div class="acc"><button class="btn btn-sec btn-mini" data-act="ajustes" data-sec="tarjetas">Poner día de pago</button></div>` : ''}</div></div>`).join('')}</div>`;
 }
 function propuestasHTML(){
@@ -562,6 +586,8 @@ $('view').addEventListener('click', async e=>{
   if(a==='ajustes') abrirAjustes(b.dataset.sec);
   else if(a==='ir-gastos') irA('gastos');
   else if(a==='registrar') SuiteNav.enviar({suite:'agregar', tipo:b.dataset.tipo||'gasto'});
+  else if(a==='pagar') pagar(b.dataset.t, k);
+  else if(a==='ver-todo'){ abiertos.add('pagar'); abiertos.add('llegar'); pintar(); const d = document.querySelector('details[data-id="pagar"]'); if(d) d.scrollIntoView({behavior:'smooth', block:'start'}); }
   else if(a==='ok-bienvenida') cfgCambiar(()=>{});
   else if(a==='omitir'){ if(await SuiteUI.confirmar('Lo marco como resuelto y deja de apartarse. Si después lo registras en Gastos, igual queda bien.', {peligro:false, ok:'Sí, ya está'})) cfgCambiar(c=>{ c.omitir[k] = true; }); }
   else if(a==='prop-si') aceptarPropuesta(k);
@@ -600,13 +626,13 @@ function abrirFijoDetalle(clave){
     <div class="sub">${f.modo==='suma' ? `${esc(est)} · se suman todos los pagos del período (del ${esc(U.fCorta(f.ventana.ini))} al ${esc(U.fCorta(f.ventana.fin))}), cada uno una sola vez. ${f.estimadoFuente==='tuyo' ? `Total que pusiste: ${fmt(f.estimado)}.` : f.estimadoFuente==='promedio' ? `Estimado ≈${fmt(f.estimado)}: ${f.nHist===1 ? 'lo que sumó tu período anterior' : `el promedio de lo que sumaron tus últimos ${f.nHist} períodos`}.` : `Estimado ≈${fmt(f.estimado)} (el valor que pusiste).`} Llevas ${fmt(f.pagado)}${f.falta>0 ? ` y se aparta ${fmt(f.falta)}` : ''}.` : `${esc(est)} · toca el ${esc(U.fLarga(f.fecha))}${f.conSueldo ? ' (con el sueldo)' : ''}. ${f.modo==='variable' ? (f.estimadoFuente==='promedio' ? `Estimado ≈${fmt(f.estimado)}: promedio de tus últimos ${f.nHist} pagos.` : `Estimado ≈${fmt(f.estimado)} (el valor que pusiste).`) : `Valor fijo: ${fmt(f.estimado)}.`}${f.falta>0 ? ` Se aparta ${fmt(f.falta)}.` : ''}`}</div>
     <div class="grupo-t" style="margin-top:14px;">${f.modo==='suma' ? 'Pagos de este período' : 'Pagos de este ciclo'}</div>${pagos}
     <div class="sub" style="margin-top:10px;">${f.modo==='suma' ? `Cuenta cada gasto que registras en <b>${esc(f.nombre)}</b> entre un sueldo y el siguiente. Los del período anterior no se repiten aquí.` : `Se reconoce como pagado cuando registras en Gastos un gasto en <b>${esc(f.nombre)}</b> cerca de esa fecha (si pagas por partes, se suman).`}</div>
-    <div class="aj-acc">${f.estado!=='pagado' && f.estado!=='omitido' ? `<button class="btn btn-sec" data-mm="omitir">Ya lo pagué (no lo registré)</button>` : ''}${f.estado==='omitido' ? `<button class="btn btn-sec" data-mm="desomitir">Volver a apartarlo</button>` : ''}<button class="btn btn-sec" data-mm="editar">${f.auto==='deuda' ? 'Cambiar el día' : 'Editar este fijo'}</button><button class="btn btn-primary" data-mm="gastos">Ir a Gastos</button></div>`);
+    <div class="aj-acc">${f.estado!=='pagado' && f.estado!=='omitido' ? `<button class="btn btn-sec" data-mm="omitir">Ya lo pagué (no lo registré)</button>` : ''}${f.estado==='omitido' ? `<button class="btn btn-sec" data-mm="desomitir">Volver a apartarlo</button>` : ''}<button class="btn btn-sec" data-mm="editar">${f.auto==='deuda' ? 'Cambiar el día' : 'Editar este fijo'}</button><button class="btn btn-primary" data-mm="gastos">${f.estado==='pagado' || f.estado==='omitido' ? 'Ir a Gastos' : 'Registrar el pago'}</button></div>`);
   $('modal-root').querySelector('.modal-sheet').addEventListener('click', ev=>{
     const b = ev.target.closest('[data-mm]'); if(!b) return;
     if(b.dataset.mm==='omitir'){ cfgCambiar(c=>{ c.omitir[clave] = true; }); cerrarModal(); toast('Marcado como resuelto.'); }
     else if(b.dataset.mm==='desomitir'){ cfgCambiar(c=>{ delete c.omitir[clave]; }); cerrarModal(); }
     else if(b.dataset.mm==='editar'){ cerrarModal(); if(f.auto==='deuda') editarDeuda(f.deudaId); else editarFijo(f.id); }
-    else if(b.dataset.mm==='gastos'){ cerrarModal(); irA('gastos'); }
+    else if(b.dataset.mm==='gastos'){ cerrarModal(); if(f.estado==='pagado' || f.estado==='omitido') irA('gastos'); else setTimeout(()=>pagar('fijo', clave), 60); }
   });
 }
 function abrirTarjeta(id){

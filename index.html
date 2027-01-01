@@ -20,6 +20,7 @@
 <script src="suite-iconos.js"></script>
 <script src="suite-ui.js"></script>
 <script src="suite-nav.js"></script>
+<script src="suite-copias.js"></script>
 <script src="suite-config.js"></script>
 <script src="suite-sync-core.js"></script>
 <script src="suite-sync.js"></script>
@@ -63,6 +64,7 @@ body.sin-barra #bar{display:none;}
 #frames{flex:1; position:relative; min-height:0;}
 .frame{position:absolute; inset:0; width:100%; height:100%; border:0; background:var(--bg); visibility:hidden; pointer-events:none;}
 .frame.on{visibility:visible; pointer-events:auto;}
+.frame.encima{visibility:visible; pointer-events:auto; background:transparent; z-index:3;}   /* registrar sin salir de la pantalla en la que estás */
 
 #overlay{position:fixed; inset:0; background:rgba(0,0,0,.45); display:none; z-index:50; align-items:flex-end; justify-content:center;}
 #overlay.show{display:flex;}
@@ -119,7 +121,7 @@ body.sin-barra #bar{display:none;}
 .sy-input{width:100%; min-height:46px; border-radius:10px; border:1px solid var(--border); background:var(--bg); color:var(--text); padding:0 12px; font-size:14px; margin-top:6px;}
 .sy-copia{display:flex; align-items:center; gap:8px; justify-content:space-between; padding:8px 0; border-bottom:1px solid var(--border); font-size:13px;} .sy-copia button{min-height:36px; padding:0 12px; border-radius:8px; border:1px solid var(--border); background:var(--surface-2); color:var(--text); cursor:pointer; font-weight:600;}
 #toast{position:fixed; left:12px; right:12px; bottom:calc(82px + env(safe-area-inset-bottom,0px)); z-index:60; display:none; justify-content:center; pointer-events:none;}
-#toast.show{display:flex;} body.sin-barra #toast{bottom:calc(14px + env(safe-area-inset-bottom,0px));} @media (min-width:900px){ #toast{bottom:14px;} }
+#toast.show{display:flex;} body.sin-barra #toast{bottom:auto; top:calc(14px + env(safe-area-inset-top,0px));} @media (min-width:900px){ #toast{bottom:14px;} }
 #toast .box{pointer-events:auto; background:var(--text); color:var(--bg); padding:11px 14px; border-radius:12px; display:flex; gap:14px; align-items:center; font-size:13.5px; box-shadow:0 6px 20px rgba(0,0,0,.3); max-width:480px;}
 #toast button{background:none; border:none; color:var(--accent); font-weight:700; font-size:13.5px; padding:4px 6px; min-height:32px;}
 </style>
@@ -211,7 +213,8 @@ let seccion = null, volverA = null, tVolver = null;
 const abiertas = {};   // qué apps tienen una ventana abierta: mientras tanto se esconde la barra de abajo
 function pintarBarra(){
   Object.keys(SECCIONES).forEach(k=> $('tab-'+k).setAttribute('aria-selected', k===seccion ? 'true' : 'false'));
-  document.body.classList.toggle('sin-barra', !!abiertas[actual]);
+  document.body.classList.toggle('sin-barra', !!abiertas[actual] || !!(volverA && abiertas.gastos));
+  sincronizarAtras();
 }
 function mostrarApp(app){
   cargar(app); actual = app;
@@ -222,7 +225,7 @@ function mostrar(sec, {ver=true}={}){
   if(sec==='calculadora') sec = 'sueldo';
   if(!SECCIONES[sec]) sec = 'hoy';
   const otra = seccion!==sec; volverA = null;
-  seccion = sec; mostrarApp(SECCIONES[sec]);
+  $('frame-gastos').classList.remove('encima'); seccion = sec; mostrarApp(SECCIONES[sec]);
   if(ver && SECCIONES[sec]==='gastos') alGestor({suite:'ver', vista:sec, mismo:!otra});
   else if(!otra) try{ $('frame-'+actual).contentWindow.postMessage({suite:'arriba'}, location.origin); }catch(e){}   // tocar la sección en la que ya estás sube al inicio
 }
@@ -233,12 +236,36 @@ function alGestor(m, n){
   if(listo) f.contentWindow.postMessage(m, location.origin); else if((n||0)<80) setTimeout(()=>alGestor(m,(n||0)+1), 100);
 }
 // «+»: registra desde donde estés y, al terminar, te devuelve a esa pantalla
-function agregar(tipo){
+function agregar(tipo, pre){
   clearTimeout(tVolver);
   volverA = actual==='gastos' ? null : seccion;
-  if(volverA) mostrarApp('gastos');
-  alGestor({suite:'agregar', tipo:tipo||'gasto', desde:volverA});
+  alGestor({suite:'agregar', tipo:tipo||'gasto', desde:volverA, pre:pre||null});
 }
+function quitarEncima(){ $('frame-gastos').classList.remove('encima'); alGestor({suite:'volvio'}); }
+/* ---------- Botón Atrás del celular: cierra lo que esté abierto, luego vuelve a Hoy y solo entonces sale ---------- */
+// Cada nivel (otra sección, una ventana) agrega una entrada al historial cuando la persona la abre, y se quita al cerrarla.
+let nivelAtras = (history.state && history.state.n) || 0, yendo = 0, tAtras = null;
+const abiertoEnApp = ()=> volverA && abiertas.gastos ? 'gastos' : abiertas[actual] ? actual : null;
+const hayVentana = ()=> !$('syncOverlay').hidden || $('overlay').classList.contains('show') || !$('tour').hidden || !!abiertoEnApp();
+function sincronizarAtras(){ clearTimeout(tAtras); tAtras = setTimeout(()=>{
+  if(yendo) return;
+  const meta = (seccion && seccion!=='hoy' ? 1 : 0) + (hayVentana() ? 1 : 0);
+  try{
+    while(nivelAtras < meta) history.pushState({n:++nivelAtras}, '');
+    if(nivelAtras > meta){ yendo++; const d = nivelAtras-meta; nivelAtras = meta; history.go(-d); }
+  }catch(e){}
+}, 60); }
+window.addEventListener('popstate', ()=>{
+  if(yendo){ yendo--; sincronizarAtras(); return; }
+  nivelAtras = Math.max(0, nivelAtras-1);
+  const app = abiertoEnApp();
+  if(!$('syncOverlay').hidden) cerrarSync();
+  else if($('overlay').classList.contains('show')) cerrarMenu();
+  else if(!$('tour').hidden) cerrarTour();
+  else if(app) $('frame-'+app).contentWindow.postMessage({suite:'cerrar'}, location.origin);
+  else if(seccion!=='hoy') mostrar('hoy');
+  setTimeout(sincronizarAtras, 300);
+});
 $('btnMas').addEventListener('click', ()=>agregar('gasto'));
 window.SuiteMaestro = {toast:(m,l,f,ms)=>toast(m,l,f,ms)};   // el gestor avisa por aquí cuando la persona ya volvió a otra pantalla
 document.querySelectorAll('#seg button[data-tab]').forEach(b=> b.addEventListener('click', ()=> mostrar(b.dataset.tab)));
@@ -343,12 +370,34 @@ function importarTodo(file){
     const conSync = SuiteSync.estado().conectado;
     const ok = await SuiteUI.confirmar('Se reemplazarán los datos actuales de todas las apps con los del archivo ('+(tieneG?'gastos + ':'')+nCalc+' bloques de la calculadora y de Hoy).'+(conSync ? ' Como la sincronización está activa, el cambio también llegará a tu Drive y a tus otros dispositivos.' : '')+' ¿Continuar?', {peligro:true});
     if(!ok) return;
-    clavesSuite().forEach(k=>localStorage.removeItem(k));
-    claves.forEach(k=>localStorage.setItem(k, data.storage[k]));
-    APPS.forEach(a=>{ const f = $('frame-'+a); if(f.getAttribute('src')){ try{ f.contentWindow.location.reload(); }catch(e){ f.setAttribute('src', f.dataset.src); } } });
+    await reemplazarDatos(data.storage, claves);
     cerrarMenu(); toast('Datos restaurados en todas las apps ✓');
   };
   r.readAsText(file);
+}
+const fotoDatos = ()=>{ const o = {}; clavesSuite().forEach(k=>{ o[k] = localStorage.getItem(k); }); return o; };
+async function reemplazarDatos(storage, claves){
+  try{ await SuiteCopias.guardar(fotoDatos(), true); }catch(e){}   // por si la persona se arrepiente
+  clavesSuite().forEach(k=>localStorage.removeItem(k));
+  claves.forEach(k=>localStorage.setItem(k, storage[k]));
+  APPS.forEach(a=>{ const f = $('frame-'+a); abiertas[a] = false; if(f.getAttribute('src')){ try{ f.contentWindow.location.reload(); }catch(e){ f.setAttribute('src', f.dataset.src); } } });
+}
+// Copia del día: la primera vez que abres la app cada día queda guardado cómo estaba todo
+const copiaDelDia = ()=>{ try{ if(clavesSuite().length) SuiteCopias.guardar(fotoDatos(), false).catch(()=>{}); }catch(e){} };
+setTimeout(copiaDelDia, 2500); document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) copiaDelDia(); });
+async function verCopias(){
+  const L = $('menuItems'); let l = []; try{ l = await SuiteCopias.listar(); }catch(e){}
+  $('menuSub').textContent = 'Así estaban tus datos al abrir la app cada día. Viven en este dispositivo: si borras la app, se van con ella.';
+  const nom = c=>{ const d = new Date(c.fecha+'T12:00'), t = d.toLocaleDateString('es-CO',{weekday:'long', day:'numeric', month:'long'}).replace(/^./,x=>x.toUpperCase()); return c.previa ? 'Antes de reemplazar · '+t : t; };
+  const pl = (n,a,b)=>n+' '+(n===1?a:b);
+  L.innerHTML = `<button type="button" class="item" data-act="volver-aj"><span class="ic">${ic('chev-left')}</span><span>Volver a Ajustes</span></button>` + (l.length ? `<div class="lista" style="margin-top:12px;">${l.map(c=>`<button type="button" class="item" data-act="copia" data-v="${esc(c.id)}"><span class="ic">${ic('calendar')}</span><span>${esc(nom(c))}<small>${pl(c.gastos,'gasto','gastos')} · ${pl(c.ingresos,'ingreso','ingresos')} · ${pl(c.cuentas,'cuenta','cuentas')}</small></span><span class="chv">${ic('chev-right',16)}</span></button>`).join('')}</div>` : '<p class="sub" style="margin:16px 2px;">Todavía no hay copias. La primera se guarda sola unos segundos después de abrir la app con datos.</p>');
+  $('sheet').scrollTop = 0;
+}
+async function restaurarCopia(id){
+  const c = (await SuiteCopias.listar()).find(x=>x.id===id); if(!c) return;
+  const ok = await SuiteUI.confirmar(`Tus datos vuelven a como estaban el ${new Date(c.ts).toLocaleString('es-CO',{day:'numeric', month:'long', hour:'numeric', minute:'2-digit'}).replace(/\.$/,'')}. Lo que registraste después desaparece.${SuiteSync.estado().conectado ? ' Como la sincronización está activa, el cambio también llega a tus otros dispositivos.' : ''}\n\nAntes guardo una copia de lo que tienes ahora, por si te arrepientes.`, {peligro:true, titulo:'¿Volver a esta copia?', ok:'Sí, volver'});
+  if(!ok) return;
+  await reemplazarDatos(c.storage, Object.keys(c.storage)); cerrarMenu(); toast('Listo: tus datos quedaron como en esa copia', null, null, 4000);
 }
 $('importFile').addEventListener('change', e=>{ const f = e.target.files[0]; e.target.value=''; if(f) importarTodo(f); });
 
@@ -387,16 +436,17 @@ function construirMenu(){
     const sub = !se.configurado ? 'Configúrala una vez para usar tus datos en otros dispositivos' : !se.conectado ? 'Guarda tus datos en tu Drive y úsalos en otros dispositivos' : textoEstadoCorto(se);
     it.push(fila('sync', se.conectado ? 'cloud-ok' : 'cloud', 'Sincronizar con Google Drive', esc(sub))); }
   it.push(fila('export','download','Exportar respaldo','Un solo archivo con todo: sueldo, gastos y Hoy'));
+  it.push(fila('copias','calendar','Copias automáticas','Vuelve a como estaba todo en los últimos 7 días'));
   it.push(fila('import','upload','Importar respaldo','Reemplaza los datos de toda la app') + '</div>');
-  it.push('<div class="grupo">La app</div><div class="lista">' + fila('buscar','refresh','Buscar actualización') + fila('tour','help','Ver el recorrido de bienvenida') + '</div>');
+  it.push('<div class="grupo">La app</div><div class="lista">' + fila('buscar','refresh','Buscar actualización') + fila('tour','help','Ver el recorrido de bienvenida') + '</div><p class="sub" style="text-align:center; margin:16px 0 0;">Creado por <b>Andrés Amézquita</b><br>Tus datos se guardan en este dispositivo.</p>');
   $('menuItems').innerHTML = it.join('');
   const conectado = SuiteSync.estado().conectado;
   $('menuSub').textContent = conectado ? 'Tus datos están en este dispositivo y se sincronizan con tu Google Drive.' : 'Tus datos se guardan en este dispositivo.';
   $('verLine').textContent = conectado ? 'Tu Drive guarda además una copia automática por día (últimos 7 días).' : 'Exporta un respaldo de vez en cuando o activa la sincronización con tu Drive.';
 }
 function alHoy(m, n){ const f = $('frame-hoy'); let ok = false; try{ ok = f.contentWindow.__suiteListo === true; }catch(e){} if(ok) f.contentWindow.postMessage(m, location.origin); else if((n||0)<80) setTimeout(()=>alHoy(m,(n||0)+1), 100); }
-function abrirMenu(){ construirMenu(); pintarEstado(); $('overlay').classList.add('show'); try{ window.focus(); $('sheet').scrollTop = 0; $('sheet').focus(); }catch(e){} }   // el foco pasa al menú para que Esc y el teclado funcionen también si se abrió desde una app
-function cerrarMenu(){ $('overlay').classList.remove('show'); }
+function abrirMenu(){ construirMenu(); pintarEstado(); $('overlay').classList.add('show'); sincronizarAtras(); try{ window.focus(); $('sheet').scrollTop = 0; $('sheet').focus(); }catch(e){} }   // el foco pasa al menú para que Esc y el teclado funcionen también si se abrió desde una app
+function cerrarMenu(){ $('overlay').classList.remove('show'); sincronizarAtras(); }
 $('menuBtn').addEventListener('click', abrirMenu);
 $('closeMenu').addEventListener('click', cerrarMenu);
 $('overlay').addEventListener('click', e=>{ if(e.target.id==='overlay') cerrarMenu(); });
@@ -407,6 +457,9 @@ $('menuItems').addEventListener('click', e=>{
   if(a==='sync'){ cerrarMenu(); abrirSync(); }
   else if(a==='tema'){ SuiteTema.set(b.dataset.v||null); iconoTema(); construirMenu(); }
   else if(a==='modo'){ SuiteNav.ponerModo(b.dataset.v); construirMenu(); }
+  else if(a==='copias') verCopias();
+  else if(a==='copia') restaurarCopia(b.dataset.v);
+  else if(a==='volver-aj'){ construirMenu(); pintarEstado(); }
   else if(a==='ocultar'){ SuiteNav.alternarOculto(); construirMenu(); }
   else if(a==='aj-hoy'){ cerrarMenu(); mostrar('hoy'); alHoy({suite:'ajustes'}); }
   else if(a==='categorias'){ cerrarMenu(); seccion = 'gastos'; mostrarApp('gastos'); alGestor({suite:'ver', vista:'categorias'}); }
@@ -439,8 +492,8 @@ const AVISO_LEGAL = `<div class="sy-box"><b>Cómo funciona y qué debes saber</b
   <li>Datos personales (Ley 1581 de 2012): la información la administras tú, en tu dispositivo y en tu Drive; la app no la recolecta ni la envía a terceros distintos de Google.</li>
   <li>Es una herramienta personal de referencia: no es asesoría financiera, tributaria ni legal, y se ofrece «tal cual», sin garantías. Haz respaldos de vez en cuando.</li></ul>
   <div style="margin-top:8px;"><a href="privacidad.html" target="_blank" rel="noopener" style="color:var(--accent); font-weight:600;">Política de privacidad</a></div></div>`;
-function abrirSync(){ $('syncOverlay').hidden = false; SuiteSync.precargar(); pintarSync(); const c = $('syCerrar'); if(c) c.focus(); }
-function cerrarSync(){ $('syncOverlay').hidden = true; }
+function abrirSync(){ $('syncOverlay').hidden = false; sincronizarAtras(); SuiteSync.precargar(); pintarSync(); const c = $('syCerrar'); if(c) c.focus(); }
+function cerrarSync(){ $('syncOverlay').hidden = true; sincronizarAtras(); }
 async function pintarSync(){
   if($('syncOverlay').hidden) return;
   const e = SuiteSync.estado(), box = $('syncSheet'), cab = `<button type="button" class="close" id="syCerrar" aria-label="Cerrar">${ic('x',22)}</button><h2>Sincronizar con Google Drive</h2>`;
@@ -544,12 +597,14 @@ window.addEventListener('message', e=>{
   else if(m.suite === 'gesto') SuiteSync.gesto();
   else if(m.suite === 'abrir-sync') abrirSync();
   else if(m.suite === 'cambiar-app' && (APPS.includes(m.app) || SECCIONES[m.app])) mostrar(m.app);
-  else if(m.suite === 'agregar') agregar(m.tipo);
+  else if(m.suite === 'agregar') agregar(m.tipo, m.pre);
+  else if(m.suite === 'sin-cuentas'){ volverA = null; mostrar('gastos'); }   // sin cuentas no hay dónde registrar: primero se crea una
   else if(m.suite === 'vista' && actual==='gastos' && !volverA){ seccion = m.vista==='cuentas' ? 'cuentas' : 'gastos'; pintarBarra(); }   // el gestor cambió de pantalla por su cuenta
   else if(m.suite === 'modal'){
     const app = APPS.find(a=>{ const f = $('frame-'+a); return f.contentWindow === e.source; }); if(!app) return;
-    abiertas[app] = !!m.abierto; pintarBarra();
-    if(app==='gastos' && volverA){ clearTimeout(tVolver); if(!m.abierto) tVolver = setTimeout(()=>{ if(abiertas.gastos) return; const v = volverA; volverA = null; alGestor({suite:'volvio'}); mostrar(v, {ver:false}); }, 160); }
+    abiertas[app] = !!m.abierto; if(app==='gastos' && volverA && m.abierto) $('frame-gastos').classList.add('encima');
+    pintarBarra();
+    if(app==='gastos' && volverA){ clearTimeout(tVolver); if(!m.abierto) tVolver = setTimeout(()=>{ if(abiertas.gastos) return; volverA = null; quitarEncima(); pintarBarra(); }, 160); }
   }
   else if(m.suite === 'puente' && m.para === 'gastos' && typeof m.reqId === 'string'){ pendientes.set(m.reqId, e.source); enviarAGastos(m, 0); }
   else if(m.suite === 'puente-res'){ const src = pendientes.get(m.reqId); pendientes.delete(m.reqId); if(src) src.postMessage(m, location.origin); }

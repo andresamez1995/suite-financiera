@@ -2,6 +2,16 @@
 
 ## 0. Novedades de esta versión
 
+**v46 · Menos pasos**
+
+- **Registrar sin salir:** la ventana del + se abre encima de la pantalla en la que estás. Pide cuánto y en qué; categoría, cuenta y fecha salen resumidas en una línea («Cambiar» las abre). Reconoce lo que escribes por tu historial y, si algo siempre cuesta lo mismo, pone el monto.
+- **Lo que sigue (Hoy):** lo atrasado y lo de los próximos 7 días, con «Pagar» o «Llegó» que abre el registro ya lleno.
+- **Botón Atrás del celular:** cierra la ventana abierta, luego vuelve a Hoy y solo entonces sale.
+- **Buscar en todo el historial**, con el total de lo encontrado. Tocar una categoría en el Resumen muestra sus gastos.
+- **Copias automáticas** (Ajustes → Copias automáticas): una por día, las últimas 7, y una antes de importar o restaurar. Viven en el dispositivo; no reemplazan el respaldo.
+- **Se quitó:** el selector repetido Simple/Completo de Sueldo, la firma en cada pantalla y, del Resumen, las listas que repetían las pestañas (se pueden volver a poner en «Qué sale en el resumen»).
+- Archivo nuevo: `suite-copias.js`. Los cálculos no cambian.
+
 **v45 · Una sola app**
 
 - **Barra única abajo:** Hoy · Gastos · + · Cuentas · Sueldo. Abre siempre en Hoy. El + registra desde cualquier pantalla y te devuelve a donde estabas.

@@ -70,6 +70,18 @@
     if(document.body) armar(); else document.addEventListener('DOMContentLoaded', armar);
   }
 
+  // «Atrás» del celular: el index pide cerrar la ventana que esté encima
+  window.addEventListener('message', function(e){
+    if(e.origin!==location.origin || !e.data || e.data.suite!=='cerrar') return;
+    var ver = function(s){ return Array.prototype.filter.call(document.querySelectorAll(s), function(x){ return x.getClientRects().length; }).pop(); };
+    var x;
+    if(ver('#suiteDlg.show')) document.dispatchEvent(new KeyboardEvent('keydown', {key:'Escape', bubbles:true, cancelable:true}));
+    else if((x = ver('.wr .wr-x'))) x.click();
+    else if((x = ver('#modalOverlay'))) x.click();                       // igual que tocar afuera: las ventanas bloqueadas no se cierran
+    else if((x = ver('.mg-overlay:not([hidden])')) && window.__cerrarVentana) window.__cerrarVentana(x);
+    else if(x){ var c = x.querySelector('.mg-x, .close-x, [aria-label^="Cerrar"], [data-cerrar]'); if(c) c.click(); else x.click(); }
+  });
+
   window.SuiteNav = {
     enSuite: EN, enviar: enviar, modo: modo, avisarModo: avisarModo, oculto: oculto, alternarOculto: alternarOculto, aplicarOculto: aplicarOculto,
     ponerModo: function(m){ try{ localStorage.setItem(MODO, m==='simple' ? 'simple' : 'completo'); }catch(e){} avisarModo(); },
