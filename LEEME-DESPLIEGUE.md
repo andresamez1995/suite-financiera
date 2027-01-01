@@ -2,6 +2,19 @@
 
 ## 0. Novedades de esta versión
 
+**v45 · Una sola app**
+
+- **Barra única abajo:** Hoy · Gastos · + · Cuentas · Sueldo. Abre siempre en Hoy. El + registra desde cualquier pantalla y te devuelve a donde estabas.
+- **Gastos** reúne Resumen, Gastos e Ingresos en pestañas. Las categorías están en Ajustes.
+- **Resumen en tres bloques:** cómo vas, en qué se va y tus deudas. Las gráficas quedan en «Ver más del mes».
+- **Ajustes únicos** (engranaje): modo simple o completo, tema, ocultar montos y lo propio de cada sección.
+- **Ocultar montos** con el ojo de arriba. Solo cambia lo que se ve; es propio de cada dispositivo.
+- **Cierre de mes:** los primeros 10 días propone cerrar el mes anterior con una frase tuya, que aparece todo el mes en Hoy y en el Resumen, y al siguiente cierre pregunta si se cumplió. Se sincroniza y va en el respaldo.
+- **Arreglos:** barra torcida, círculo verde con colchón de menos de un mes (ahora amarillo), ceros del día 1 (ahora «Enero arranca con…»), + que tapaba texto y rojo solo para problemas.
+- Los cálculos y los datos guardados no cambian.
+
+**v44:** «Tu año en plata» sale solo del 15 de noviembre al 31 de diciembre; en enero ya no aparece (salvo que lo dejes fijo en Personalizar el resumen).
+
 **v43: más fácil de usar (solo lo visual; los cálculos no cambian).**
 - Registrar: el monto va primero y en grande, con el teclado de números abierto; las categorías son botones con su ícono (las que más usas primero); la fecha se escoge con «Hoy / Ayer / Antier»; la cuenta arranca en la última que usaste; al guardar sale una confirmación con vibración y, si falta el monto, el campo se sacude en vez de una alerta.
 - Gastos: cada día dice «Hoy», «Ayer» o el día de la semana; la búsqueda y los filtros van plegados en «Buscar y filtrar» (con el número de filtros activos).

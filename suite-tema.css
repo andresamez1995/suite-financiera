@@ -53,6 +53,7 @@ button{font-family:inherit;}
   border-bottom:1px solid var(--border);
 }
 .s-header-in{max-width:var(--col); margin:0 auto; padding:12px 16px; display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:56px;}
+.s-header-in{min-height:60px;} @media (max-width:480px){ .s-header-in{padding:8px 10px 8px 16px;} }
 .s-title{font-family:var(--font-display); font-size:17px; font-weight:700; letter-spacing:-.01em; margin:0;}
 .s-sub{font-size:12px; color:var(--text-dim); margin:2px 0 0;}
 /* Tarjeta destacada (saldo / neto) */
@@ -91,13 +92,11 @@ button,[role="button"],select,summary,label.s-hit{-webkit-tap-highlight-color:tr
 .ayuda-btn{position:relative;}
 .ayuda-nota{background:var(--surface-2); border-radius:10px; padding:8px 10px; margin-top:6px; font-size:12px; color:var(--text-dim); line-height:1.45;}
 
-/* Controles de la suite dentro de cada app (celular): selector "App ▾" y botón ⋯ */
-.sn{position:relative; display:inline-flex;}
-.sn-btn,.sn-menu{height:44px; min-width:44px; padding:0 8px; border-radius:12px; border:1px solid var(--border); background:var(--surface); color:var(--text); display:inline-flex; align-items:center; justify-content:center; gap:2px; cursor:pointer;}
-.sn-btn:hover,.sn-menu:hover{background:var(--surface-2);}
-.sn-btn[aria-expanded="true"]{background:var(--surface-2);}
-.sn-pop{position:absolute; top:calc(100% + 6px); left:0; z-index:90; min-width:200px; background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:6px; box-shadow:0 12px 30px rgba(0,0,0,.28);}
-.sn-pop[hidden]{display:none;}
-.sn-item{display:flex; align-items:center; gap:10px; width:100%; min-height:46px; padding:0 12px; border:none; background:none; color:var(--text); font-size:14.5px; font-weight:600; border-radius:10px; cursor:pointer; text-align:left;}
-.sn-item span{flex:1;} .sn-item:hover{background:var(--surface-2);} .sn-item.on{color:var(--accent);}
+/* Botones del encabezado (ocultar montos y ajustes), iguales en las tres apps */
+.sn{display:inline-flex; gap:2px; flex:0 0 auto;}
+.sn-menu{height:44px; width:44px; padding:0; border-radius:12px; border:0; background:none; color:var(--text-dim); display:inline-flex; align-items:center; justify-content:center; cursor:pointer;}
+.sn-menu:hover{background:var(--surface-2); color:var(--text);} .sn-ojo[aria-pressed="true"]{color:var(--accent); background:color-mix(in srgb,var(--accent) 12%,transparent);}
 .rail .sn-mobile{display:none !important;}   /* con la columna lateral del index no hacen falta */
+
+/* Menos cajas: las tarjetas normales se separan del fondo por el color, sin borde ni sombra. Solo la principal (.s-hero) lleva borde y color */
+.card:not(.s-hero){border-color:transparent; box-shadow:none;}

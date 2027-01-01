@@ -12,7 +12,7 @@
 
   // En enero se mira el año que terminó; el resto del tiempo, el año en curso
   function anioResumen(){ const h = today(); return parseInt(h.slice(5,7),10)===1 ? parseInt(h.slice(0,4),10)-1 : parseInt(h.slice(0,4),10); }
-  function enTemporada(){ const h = today(), m = parseInt(h.slice(5,7),10), d = parseInt(h.slice(8,10),10); return m===12 || m===1 || (m===11 && d>=15); }
+  function enTemporada(){ const h = today(), m = parseInt(h.slice(5,7),10), d = parseInt(h.slice(8,10),10); return m===12 || (m===11 && d>=15); }   // del 15 de noviembre al 31 de diciembre (desde v44 ya no sale en enero)
 
   function datosAnio(Y){
     const hoy = today(), hoyK = hoy.slice(0,7), meses = [];

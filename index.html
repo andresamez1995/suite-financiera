@@ -19,6 +19,7 @@
 <script src="suite-tema.js"></script>
 <script src="suite-iconos.js"></script>
 <script src="suite-ui.js"></script>
+<script src="suite-nav.js"></script>
 <script src="suite-config.js"></script>
 <script src="suite-sync-core.js"></script>
 <script src="suite-sync.js"></script>
@@ -32,21 +33,25 @@ html,body{overscroll-behavior:none;}
 body{position:fixed; inset:0; display:flex; flex-direction:column; overflow:hidden;}
 button{font-family:inherit; cursor:pointer;}
 
-#bar{flex:0 0 auto; display:flex; align-items:center; gap:10px; padding:calc(6px + env(safe-area-inset-top,0px)) 12px 6px; background:var(--surface); border-bottom:1px solid var(--border);}
-#seg{flex:1; display:flex; background:var(--surface-2); border-radius:12px; padding:3px; gap:3px; max-width:420px;}
-#seg button{flex:1; border:none; background:none; color:var(--text-dim); font-size:13.5px; font-weight:600; padding:8px 6px; border-radius:9px; min-height:38px; display:flex; align-items:center; justify-content:center; gap:6px; transition:background .15s,color .15s;}
-#seg button[aria-selected="true"]{background:var(--accent); color:var(--accent-ink); box-shadow:0 1px 4px rgba(0,0,0,.15);}
+/* Una sola barra para toda la suite: abajo en el celular, columna a la izquierda en pantallas anchas */
+#bar{flex:0 0 auto; order:2; display:flex; background:var(--surface); border-top:1px solid var(--border); padding:6px max(6px, calc((100% - 560px) / 2)) calc(6px + env(safe-area-inset-bottom,0px)); position:relative; z-index:5;}
+body.sin-barra #bar{display:none;}
+#seg{flex:1; display:flex; align-items:stretch; min-width:0;}
+#seg button{flex:1 1 0; min-width:0; border:none; background:none; color:var(--text-faint); font-size:11px; font-weight:600; padding:4px 2px; border-radius:12px; min-height:54px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; transition:color .15s;}
+#seg .ico{display:flex; align-items:center; justify-content:center; width:54px; height:28px; border-radius:14px; transition:background .2s, transform .15s;} #seg .ico svg{width:22px; height:22px; display:block;}
+#seg button[aria-selected="true"]{color:var(--accent);} #seg button[aria-selected="true"] .ico{background:color-mix(in srgb,var(--accent) 16%,transparent);}
+#seg button:active .ico{transform:scale(.92);}
+#seg #btnMas{flex:0 0 68px; color:var(--accent-ink);}
+#btnMas .ico{width:52px; height:52px; border-radius:18px; background:var(--accent); box-shadow:0 4px 12px color-mix(in srgb,var(--accent) 35%,transparent);} #btnMas .ico svg{width:26px; height:26px; stroke-width:2.4;}
 .rbtn{flex:0 0 auto; width:44px; height:44px; border-radius:12px; border:1px solid var(--border); background:var(--surface); color:var(--text); font-size:20px; line-height:1; position:relative;}
-.rbtn:hover{background:var(--surface-2);}
-#seg .ico{display:inline-flex;} #seg .ico svg{width:18px;height:18px;} .rbtn svg{width:22px;height:22px;display:block;margin:auto;} .spacer{display:none;}
-@media (max-width:899.98px){ #bar{display:none;} }   /* en celular cada app trae su selector y su ⋯ */
+.rbtn:hover{background:var(--surface-2);} .rbtn svg{width:22px;height:22px;display:block;margin:auto;} .spacer{display:none;}
+@media (max-width:899.98px){ .rbtn{display:none;} }   /* en celular los ajustes están arriba a la derecha de cada pantalla */
 @media (min-width:900px){
-  #seg .ico svg{width:24px;height:24px;}
   body{flex-direction:row;}
-  #bar{flex-direction:column; width:104px; align-items:stretch; gap:10px; padding:calc(14px + env(safe-area-inset-top,0px)) 10px 14px; border-bottom:0; border-right:1px solid var(--border);}
-  #seg{flex:0 0 auto; flex-direction:column; gap:6px; background:none; padding:0;}
-  #seg button{flex-direction:column; gap:4px; min-height:64px; font-size:11px; padding:10px 2px;}
-  #seg .ico{font-size:22px;}
+  #bar, body.sin-barra #bar{order:0; display:flex; flex-direction:column; width:104px; align-items:stretch; gap:10px; padding:calc(14px + env(safe-area-inset-top,0px)) 10px 14px; border-top:0; border-right:1px solid var(--border);}
+  #seg{flex:0 0 auto; flex-direction:column; gap:6px;}
+  #seg button{flex:0 0 auto; min-height:64px;}
+  #seg #btnMas{flex:0 0 auto; order:-1; margin-bottom:8px;}
   .spacer{display:block; flex:1;}
   .rbtn{width:100%;}
   #frames{height:100%;}
@@ -55,13 +60,13 @@ button{font-family:inherit; cursor:pointer;}
 #menuBtn.has-update .dot{display:block;}
 #menuBtn.has-sync .dot{display:block; background:var(--necesito);}
 
-#frames{flex:1; position:relative; padding-bottom:env(safe-area-inset-bottom,0px); min-height:0;}
-.frame{position:absolute; inset:0 0 env(safe-area-inset-bottom,0px) 0; width:100%; height:calc(100% - env(safe-area-inset-bottom,0px)); border:0; background:var(--bg); visibility:hidden; pointer-events:none;}
+#frames{flex:1; position:relative; min-height:0;}
+.frame{position:absolute; inset:0; width:100%; height:100%; border:0; background:var(--bg); visibility:hidden; pointer-events:none;}
 .frame.on{visibility:visible; pointer-events:auto;}
 
 #overlay{position:fixed; inset:0; background:rgba(0,0,0,.45); display:none; z-index:50; align-items:flex-end; justify-content:center;}
 #overlay.show{display:flex;}
-#sheet{width:100%; max-width:520px; background:var(--surface); border-radius:20px 20px 0 0; padding:16px 16px calc(18px + env(safe-area-inset-bottom,0px)); max-height:85vh; overflow-y:auto; box-shadow:0 -8px 30px rgba(0,0,0,.25);}
+#sheet{width:100%; max-width:520px; background:var(--surface); border-radius:20px 20px 0 0; padding:16px 16px calc(18px + env(safe-area-inset-bottom,0px)); max-height:92%; overflow-y:auto; box-shadow:0 -8px 30px rgba(0,0,0,.25);}
 #sheet::before{content:''; display:block; width:40px; height:4px; border-radius:2px; background:var(--border); margin:-4px auto 12px;}
 #overlay.show #sheet{animation:subir .22s ease-out;}
 @keyframes subir{from{transform:translateY(24px); opacity:0;} to{transform:none; opacity:1;}}
@@ -71,6 +76,15 @@ button{font-family:inherit; cursor:pointer;}
 .item .ic{width:24px; height:24px; display:flex; align-items:center; justify-content:center;} .item .ic svg{width:22px;height:22px;}
 .item small{display:block; color:var(--text-dim); font-size:11.5px; margin-top:1px;}
 .item.primary{background:var(--accent); color:var(--accent-ink); border-color:var(--accent);} .item.primary small{color:inherit; opacity:.85;}
+.item.fila{cursor:default;} .item.fila>span:nth-child(2), .item>span:nth-child(2){flex:1; min-width:0;}
+.grupo{margin:16px 2px 8px; font-size:12px; font-weight:700; letter-spacing:.02em; color:var(--text-dim);}
+.lista{background:var(--surface-2); border-radius:14px; overflow:hidden;}
+.lista .item{border:0; border-radius:0; margin:0; background:none; border-bottom:1px solid var(--border);} .lista .item:last-child{border-bottom:0;} button.item:hover{background:color-mix(in srgb,var(--text) 5%,transparent);}
+.lista .item .chv{color:var(--text-faint);} .item.primary:hover{background:var(--accent);}
+.opc{padding:12px 14px; border-bottom:1px solid var(--border);} .opc b{font-size:14px;} .opc small{display:block; color:var(--text-dim); font-size:11.5px; line-height:1.45; margin-top:6px;}
+.opc .s-seg{background:var(--bg); margin-top:8px;}
+.sw{position:relative; flex:0 0 auto; width:46px; height:28px; border-radius:14px; background:var(--border); transition:background .15s;} .sw::after{content:''; position:absolute; top:3px; left:3px; width:22px; height:22px; border-radius:50%; background:#fff; box-shadow:0 1px 3px rgba(0,0,0,.35); transition:transform .15s;}
+[aria-checked="true"] .sw{background:var(--accent);} [aria-checked="true"] .sw::after{transform:translateX(18px);}
 .status{font-size:12.5px; color:var(--text-dim); display:flex; align-items:center; gap:8px; margin:12px 2px 4px;}
 .pill{display:inline-block; padding:2px 8px; border-radius:20px; font-size:11.5px; font-weight:700; background:var(--surface-2); border:1px solid var(--border);}
 .pill.ok{color:var(--accent); border-color:var(--accent);} .pill.warn{color:var(--danger); border-color:var(--danger);}
@@ -92,7 +106,7 @@ button{font-family:inherit; cursor:pointer;}
 .tour-next{background:var(--accent); color:var(--accent-ink); border:none;}
 #syncOverlay{position:fixed; inset:0; background:rgba(0,0,0,.5); z-index:75; display:flex; align-items:flex-end; justify-content:center;}
 #syncOverlay[hidden]{display:none;}
-#syncSheet{width:100%; max-width:520px; background:var(--surface); border-radius:20px 20px 0 0; padding:16px 16px calc(18px + env(safe-area-inset-bottom,0px)); max-height:90vh; overflow-y:auto; box-shadow:0 -8px 30px rgba(0,0,0,.25); animation:subir .22s ease-out;}
+#syncSheet{width:100%; max-width:520px; background:var(--surface); border-radius:20px 20px 0 0; padding:16px 16px calc(18px + env(safe-area-inset-bottom,0px)); max-height:92%; overflow-y:auto; box-shadow:0 -8px 30px rgba(0,0,0,.25); animation:subir .22s ease-out;}
 #syncSheet h2{margin:0 0 4px; font-family:var(--font-display); font-size:18px;}
 #syncSheet .sub{font-size:12.5px; color:var(--text-dim); margin-bottom:10px;}
 .sy-box{background:var(--surface-2); border-radius:12px; padding:12px; font-size:12.5px; line-height:1.55; color:var(--text-dim); margin:10px 0;}
@@ -104,8 +118,8 @@ button{font-family:inherit; cursor:pointer;}
 .sy-check{display:flex; gap:10px; align-items:flex-start; font-size:13px; margin:12px 0 4px; cursor:pointer;} .sy-check input{margin-top:3px; width:20px; height:20px; flex:0 0 auto;}
 .sy-input{width:100%; min-height:46px; border-radius:10px; border:1px solid var(--border); background:var(--bg); color:var(--text); padding:0 12px; font-size:14px; margin-top:6px;}
 .sy-copia{display:flex; align-items:center; gap:8px; justify-content:space-between; padding:8px 0; border-bottom:1px solid var(--border); font-size:13px;} .sy-copia button{min-height:36px; padding:0 12px; border-radius:8px; border:1px solid var(--border); background:var(--surface-2); color:var(--text); cursor:pointer; font-weight:600;}
-#toast{position:fixed; left:12px; right:12px; bottom:calc(14px + env(safe-area-inset-bottom,0px)); z-index:60; display:none; justify-content:center; pointer-events:none;}
-#toast.show{display:flex;}
+#toast{position:fixed; left:12px; right:12px; bottom:calc(82px + env(safe-area-inset-bottom,0px)); z-index:60; display:none; justify-content:center; pointer-events:none;}
+#toast.show{display:flex;} body.sin-barra #toast{bottom:calc(14px + env(safe-area-inset-bottom,0px));} @media (min-width:900px){ #toast{bottom:14px;} }
 #toast .box{pointer-events:auto; background:var(--text); color:var(--bg); padding:11px 14px; border-radius:12px; display:flex; gap:14px; align-items:center; font-size:13.5px; box-shadow:0 6px 20px rgba(0,0,0,.3); max-width:480px;}
 #toast button{background:none; border:none; color:var(--accent); font-weight:700; font-size:13.5px; padding:4px 6px; min-height:32px;}
 </style>
@@ -113,14 +127,16 @@ button{font-family:inherit; cursor:pointer;}
 <body>
 
 <div id="bar">
-  <div id="seg" role="tablist" aria-label="Aplicación">
-    <button type="button" role="tab" id="tab-calculadora" data-app="calculadora" aria-selected="true"><span class="ico" data-ic="calc"></span><span class="lbl">Calculadora</span></button>
-    <button type="button" role="tab" id="tab-gastos" data-app="gastos" aria-selected="false"><span class="ico" data-ic="wallet"></span><span class="lbl">Gastos</span></button>
-    <button type="button" role="tab" id="tab-hoy" data-app="hoy" aria-selected="false"><span class="ico" data-ic="hoy"></span><span class="lbl">Hoy</span></button>
+  <div id="seg" role="tablist" aria-label="Secciones">
+    <button type="button" role="tab" id="tab-hoy" data-tab="hoy" aria-selected="true"><span class="ico" data-ic="hoy"></span><span class="lbl">Hoy</span></button>
+    <button type="button" role="tab" id="tab-gastos" data-tab="gastos" aria-selected="false"><span class="ico" data-ic="receipt"></span><span class="lbl">Gastos</span></button>
+    <button type="button" id="btnMas" aria-label="Registrar un gasto"><span class="ico" data-ic="plus"></span></button>
+    <button type="button" role="tab" id="tab-cuentas" data-tab="cuentas" aria-selected="false"><span class="ico" data-ic="wallet"></span><span class="lbl">Cuentas</span></button>
+    <button type="button" role="tab" id="tab-sueldo" data-tab="sueldo" aria-selected="false"><span class="ico" data-ic="briefcase"></span><span class="lbl">Sueldo</span></button>
   </div>
   <div class="spacer"></div>
   <button type="button" id="themeBtn" class="rbtn" aria-label="Cambiar tema"></button>
-  <button type="button" id="menuBtn" class="rbtn" aria-label="Menú" aria-haspopup="dialog"><span data-ic="dots"></span><span class="dot"></span></button>
+  <button type="button" id="menuBtn" class="rbtn" aria-label="Ajustes" aria-haspopup="dialog"><span data-ic="gear"></span><span class="dot"></span></button>
 </div>
 
 <div id="frames">
@@ -129,10 +145,10 @@ button{font-family:inherit; cursor:pointer;}
   <iframe class="frame" id="frame-hoy" title="Hoy: cuánto puedo gastar" data-src="hoy/index.html"></iframe>
 </div>
 
-<div id="overlay" role="dialog" aria-modal="true" aria-label="Menú">
-  <div id="sheet">
+<div id="overlay" role="dialog" aria-modal="true" aria-label="Ajustes">
+  <div id="sheet" tabindex="-1" style="outline:none;">
     <button type="button" class="close" id="closeMenu" aria-label="Cerrar"><span data-ic="x"></span></button>
-    <h2>Mi Suite Financiera</h2>
+    <h2>Ajustes</h2>
     <div class="sub" id="menuSub"></div>
     <div id="menuItems"></div>
     <div class="status"><span id="netPill" class="pill">…</span><span id="offlinePill" class="pill">…</span></div>
@@ -157,7 +173,6 @@ button{font-family:inherit; cursor:pointer;}
 'use strict';
 const $ = id => document.getElementById(id);
 const APPS = ['calculadora','gastos','hoy'];
-const LAST_KEY = 'suite_ultima_app';
 const STORAGE_PATTERN = /^(finanzas_app_v12|co(\d{4})?_[\w]+)$/;   // claves de ambos programas
 const SKIP = /_corrupto(_fecha)?$/;
 const esc = s => String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -190,21 +205,51 @@ document.addEventListener('pointerdown', ()=>SuiteSync.gesto(), true);
 window.addEventListener('pageshow', refrescarVista);
 window.addEventListener('orientationchange', ()=>setTimeout(refrescarVista, 250));
 document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) refrescarVista(); });
-function mostrar(app, {recordar=true}={}){
-  if(!APPS.includes(app)) app = 'calculadora';
-  cargar(app); actual = app;
-  APPS.forEach(a=>{
-    $('frame-'+a).classList.toggle('on', a===app);
-    const t = $('tab-'+a); t.setAttribute('aria-selected', a===app ? 'true' : 'false');
-  });
-  if(recordar){ try{ localStorage.setItem(LAST_KEY, app); }catch(e){} }
-  refrescarVista();
+// Cuatro secciones: Gastos y Cuentas viven en el mismo programa (el gestor); Sueldo es la calculadora.
+const SECCIONES = {hoy:'hoy', gastos:'gastos', cuentas:'gastos', sueldo:'calculadora'};
+let seccion = null, volverA = null, tVolver = null;
+const abiertas = {};   // qué apps tienen una ventana abierta: mientras tanto se esconde la barra de abajo
+function pintarBarra(){
+  Object.keys(SECCIONES).forEach(k=> $('tab-'+k).setAttribute('aria-selected', k===seccion ? 'true' : 'false'));
+  document.body.classList.toggle('sin-barra', !!abiertas[actual]);
 }
-document.querySelectorAll('#seg button').forEach(b=> b.addEventListener('click', ()=> mostrar(b.dataset.app)));
+function mostrarApp(app){
+  cargar(app); actual = app;
+  APPS.forEach(a=> $('frame-'+a).classList.toggle('on', a===app));
+  pintarBarra(); refrescarVista();
+}
+function mostrar(sec, {ver=true}={}){
+  if(sec==='calculadora') sec = 'sueldo';
+  if(!SECCIONES[sec]) sec = 'hoy';
+  const otra = seccion!==sec; volverA = null;
+  seccion = sec; mostrarApp(SECCIONES[sec]);
+  if(ver && SECCIONES[sec]==='gastos') alGestor({suite:'ver', vista:sec, mismo:!otra});
+  else if(!otra) try{ $('frame-'+actual).contentWindow.postMessage({suite:'arriba'}, location.origin); }catch(e){}   // tocar la sección en la que ya estás sube al inicio
+}
+// Mensajes para el gestor: si todavía está cargando, espera a que esté listo
+function alGestor(m, n){
+  cargar('gastos'); let listo = false; const f = $('frame-gastos');
+  try{ listo = f.contentWindow.__suiteListo === true; }catch(e){}
+  if(listo) f.contentWindow.postMessage(m, location.origin); else if((n||0)<80) setTimeout(()=>alGestor(m,(n||0)+1), 100);
+}
+// «+»: registra desde donde estés y, al terminar, te devuelve a esa pantalla
+function agregar(tipo){
+  clearTimeout(tVolver);
+  volverA = actual==='gastos' ? null : seccion;
+  if(volverA) mostrarApp('gastos');
+  alGestor({suite:'agregar', tipo:tipo||'gasto', desde:volverA});
+}
+$('btnMas').addEventListener('click', ()=>agregar('gasto'));
+window.SuiteMaestro = {toast:(m,l,f,ms)=>toast(m,l,f,ms)};   // el gestor avisa por aquí cuando la persona ya volvió a otra pantalla
+document.querySelectorAll('#seg button[data-tab]').forEach(b=> b.addEventListener('click', ()=> mostrar(b.dataset.tab)));
 (function inicio(){
-  let app = new URLSearchParams(location.search).get('app');
-  if(!APPS.includes(app)){ try{ app = localStorage.getItem(LAST_KEY); }catch(e){} }
-  mostrar(APPS.includes(app) ? app : 'calculadora', {recordar:false});
+  // Modo por defecto: quien ya tiene datos sigue viendo todo; quien llega nuevo empieza con lo esencial
+  try{ if(!localStorage.getItem('suite_modo')){ let c = {}; try{ c = JSON.parse(localStorage.getItem('co_config')||'{}') || {}; }catch(e){}
+    SuiteNav.ponerModo(localStorage.getItem('finanzas_app_v12') || (c.modo && c.modo!=='simple') ? 'completo' : 'simple'); } }catch(e){}
+  const q = new URLSearchParams(location.search), app = q.get('app');
+  mostrar(app==='calculadora' ? 'sueldo' : SECCIONES[app] ? app : 'hoy');
+  if(q.get('accion')==='agregar') agregar('gasto');
+  if(app || q.get('accion')) try{ history.replaceState(null, '', location.pathname); }catch(e){}   // al recargar se vuelve a Hoy
   const precargar = ()=> APPS.filter(a=>a!==actual).forEach(cargar);   // las otras apps quedan listas (y guardadas para uso sin conexión); la calculadora además le pasa tu sueldo a Hoy
   if('requestIdleCallback' in window) requestIdleCallback(precargar, {timeout:3000}); else setTimeout(precargar, 1500);
 })();
@@ -324,20 +369,33 @@ function construirMenu(){
     if(promptInstalar) it.push(`<button class="item" data-act="instalar"><span class="ic">${ic('phone')}</span><span>Instalar en este dispositivo<small>Ábrela como una app, también sin internet</small></span></button>`);
     else if(esIOS) it.push(`<button class="item" data-act="ios"><span class="ic">${ic('phone')}</span><span>Añadir a pantalla de inicio<small>Te muestro cómo hacerlo en Safari</small></span></button>`);
   }
-  { const t = SuiteTema.get(); it.push(`<button class="item" data-act="tema"><span class="ic">${ic(t==='dark'?'moon':t==='light'?'sun':'auto')}</span><span>Tema: ${t==='dark'?'oscuro':t==='light'?'claro':'automático'}<small>Toca para cambiar · se aplica a todas las apps</small></span></button>`); }
+  const fila = (act, icono, t, sub, extra)=>`<button type="button" class="item" data-act="${act}" ${extra||''}><span class="ic">${ic(icono)}</span><span>${t}${sub?`<small>${sub}</small>`:''}</span><span class="chv">${ic('chev-right',16)}</span></button>`;
+  const seg = (act, val, ops)=>`<div class="s-seg" role="group">${ops.map(([v,l])=>`<button type="button" class="${v===val?'active':''}" aria-pressed="${v===val}" data-act="${act}" data-v="${v}">${l}</button>`).join('')}</div>`;
+  const m = SuiteNav.modo();
+  it.push(`<div class="grupo">Cómo se ve</div><div class="lista">
+    <div class="opc"><b>Cuánto detalle quieres</b>${seg('modo', m, [['simple','Simple'],['completo','Completo']])}<small>${m==='simple' ? 'Solo lo esencial: cuánto puedes gastar, en qué se va y qué debes. Nada se borra; lo demás vuelve con «Completo».' : 'Todo: gráficas, proyecciones, calendario, recargos, deducciones y renta.'}</small></div>
+    <div class="opc"><b>Tema</b>${seg('tema', SuiteTema.get()||'', [['','Automático'],['light','Claro'],['dark','Oscuro']])}</div>
+    <button type="button" class="item" role="switch" aria-checked="${SuiteNav.oculto()}" data-act="ocultar"><span class="ic">${ic(SuiteNav.oculto()?'ojo-no':'ojo')}</span><span>Ocultar los montos<small>Para abrir la app delante de otros. También con el ojo de arriba</small></span><span class="sw" aria-hidden="true"></span></button></div>`);
+  it.push(`<div class="grupo">Tus secciones</div><div class="lista">`
+    + fila('aj-hoy','hoy','Hoy','Día de pago, gastos fijos, ingresos que esperas y cuentas del día a día')
+    + fila('categorias','tag','Categorías de gastos','Crear, editar o quitar')
+    + fila('bloques','sliders','Qué sale en el resumen','Elige y ordena las gráficas')
+    + fila('aj-gastos','receipt','Gastos','Factura electrónica, historial en Excel (.csv) y borrar datos')
+    + fila('aj-sueldo','briefcase','Sueldo','Tu contrato, turnos y deducciones') + `</div>`);
+  it.push('<div class="grupo">Tus datos</div><div class="lista">');
   { const se = SuiteSync.estado();
     const sub = !se.configurado ? 'Configúrala una vez para usar tus datos en otros dispositivos' : !se.conectado ? 'Guarda tus datos en tu Drive y úsalos en otros dispositivos' : textoEstadoCorto(se);
-    it.push(`<button class="item" data-act="sync"><span class="ic">${ic(se.conectado ? 'cloud-ok' : 'cloud')}</span><span>Sincronizar con Google Drive<small>${esc(sub)}</small></span></button>`); }
-  it.push(`<button class="item" data-act="export"><span class="ic">${ic('download')}</span><span>Exportar respaldo<small>Un solo archivo con calculadora, gastos y tus ajustes de Hoy</small></span></button>`);
-  it.push(`<button class="item" data-act="import"><span class="ic">${ic('upload')}</span><span>Importar respaldo<small>Reemplaza los datos de todas las apps</small></span></button>`);
-  it.push(`<button class="item" data-act="buscar"><span class="ic">${ic('refresh')}</span><span>Buscar actualización</span></button>`);
-  it.push(`<button class="item" data-act="tour"><span class="ic">${ic('help')}</span><span>Ver el recorrido de bienvenida</span></button>`);
+    it.push(fila('sync', se.conectado ? 'cloud-ok' : 'cloud', 'Sincronizar con Google Drive', esc(sub))); }
+  it.push(fila('export','download','Exportar respaldo','Un solo archivo con todo: sueldo, gastos y Hoy'));
+  it.push(fila('import','upload','Importar respaldo','Reemplaza los datos de toda la app') + '</div>');
+  it.push('<div class="grupo">La app</div><div class="lista">' + fila('buscar','refresh','Buscar actualización') + fila('tour','help','Ver el recorrido de bienvenida') + '</div>');
   $('menuItems').innerHTML = it.join('');
   const conectado = SuiteSync.estado().conectado;
   $('menuSub').textContent = conectado ? 'Tus datos están en este dispositivo y se sincronizan con tu Google Drive.' : 'Tus datos se guardan en este dispositivo.';
   $('verLine').textContent = conectado ? 'Tu Drive guarda además una copia automática por día (últimos 7 días).' : 'Exporta un respaldo de vez en cuando o activa la sincronización con tu Drive.';
 }
-function abrirMenu(){ construirMenu(); pintarEstado(); $('overlay').classList.add('show'); try{ window.focus(); $('closeMenu').focus(); }catch(e){} }   // el foco pasa al menú para que Esc y el teclado funcionen también si se abrió desde una app
+function alHoy(m, n){ const f = $('frame-hoy'); let ok = false; try{ ok = f.contentWindow.__suiteListo === true; }catch(e){} if(ok) f.contentWindow.postMessage(m, location.origin); else if((n||0)<80) setTimeout(()=>alHoy(m,(n||0)+1), 100); }
+function abrirMenu(){ construirMenu(); pintarEstado(); $('overlay').classList.add('show'); try{ window.focus(); $('sheet').scrollTop = 0; $('sheet').focus(); }catch(e){} }   // el foco pasa al menú para que Esc y el teclado funcionen también si se abrió desde una app
 function cerrarMenu(){ $('overlay').classList.remove('show'); }
 $('menuBtn').addEventListener('click', abrirMenu);
 $('closeMenu').addEventListener('click', cerrarMenu);
@@ -347,7 +405,13 @@ $('menuItems').addEventListener('click', e=>{
   const b = e.target.closest('[data-act]'); if(!b) return;
   const a = b.dataset.act;
   if(a==='sync'){ cerrarMenu(); abrirSync(); }
-  else if(a==='tema'){ SuiteTema.cycle(); iconoTema(); construirMenu(); }
+  else if(a==='tema'){ SuiteTema.set(b.dataset.v||null); iconoTema(); construirMenu(); }
+  else if(a==='modo'){ SuiteNav.ponerModo(b.dataset.v); construirMenu(); }
+  else if(a==='ocultar'){ SuiteNav.alternarOculto(); construirMenu(); }
+  else if(a==='aj-hoy'){ cerrarMenu(); mostrar('hoy'); alHoy({suite:'ajustes'}); }
+  else if(a==='categorias'){ cerrarMenu(); seccion = 'gastos'; mostrarApp('gastos'); alGestor({suite:'ver', vista:'categorias'}); }
+  else if(a==='bloques' || a==='aj-gastos'){ cerrarMenu(); if(actual!=='gastos') mostrar('gastos'); alGestor({suite:a==='bloques' ? 'bloques' : 'ajustes'}); }
+  else if(a==='aj-sueldo'){ cerrarMenu(); mostrar('sueldo'); $('frame-calculadora').contentWindow.postMessage({suite:'contrato'}, location.origin); }
   else if(a==='export'){ exportarTodo(); }
   else if(a==='import'){ $('importFile').click(); }
   else if(a==='buscar'){ cerrarMenu(); buscarActualizacion(); }
@@ -438,8 +502,10 @@ setInterval(()=>{ if(!$('syncOverlay').hidden) pintarSync(); }, 30000);
 
 /* ---------- Recorrido de bienvenida ---------- */
 const TOUR = [
-  {art:['calc','wallet','hoy'], t:'Tres herramientas, una suite', x:'La calculadora te dice cuánto te llega de verdad cada mes. El gestor te muestra a dónde se va. Hoy te dice cuánto puedes gastar hoy hasta tu próximo sueldo.'},
-  {art:['shield'], t:'Tus datos son tuyos', x:'Todo se guarda en este dispositivo y la app no tiene servidores propios. Si quieres, sincronízala con tu Google Drive o descarga un respaldo desde el menú ⋯.'},
+  {art:['hoy','plus'], t:'Abre, mira y anota', x:'Hoy te dice cuánto puedes gastar hasta tu próximo sueldo. El botón + de abajo registra un gasto desde cualquier pantalla y te deja donde estabas.'},
+  {art:['receipt','wallet','briefcase'], t:'Todo en una barra', x:'Gastos te muestra en qué se va la plata. Cuentas, lo que tienes y lo que debes. Sueldo, cuánto te llega de verdad cada mes.'},
+  {art:['ojo-no','gear'], t:'A tu manera', x:'El ojo de arriba esconde los montos cuando hay gente cerca. En Ajustes eliges entre modo simple y completo.'},
+  {art:['shield'], t:'Tus datos son tuyos', x:'Todo se guarda en este dispositivo y la app no tiene servidores propios. Si quieres, sincronízala con tu Google Drive o descarga un respaldo desde Ajustes.'},
   {art:['phone','cloud-off'], t:'Instálala y úsala sin internet', x:'Agrégala a tu pantalla de inicio y abre igual sin conexión. El tema claro u oscuro se cambia con un solo botón.'}
 ];
 let tourIdx = 0;
@@ -477,7 +543,14 @@ window.addEventListener('message', e=>{
   if(m.suite === 'abrir-menu') abrirMenu();
   else if(m.suite === 'gesto') SuiteSync.gesto();
   else if(m.suite === 'abrir-sync') abrirSync();
-  else if(m.suite === 'cambiar-app' && APPS.includes(m.app)) mostrar(m.app);
+  else if(m.suite === 'cambiar-app' && (APPS.includes(m.app) || SECCIONES[m.app])) mostrar(m.app);
+  else if(m.suite === 'agregar') agregar(m.tipo);
+  else if(m.suite === 'vista' && actual==='gastos' && !volverA){ seccion = m.vista==='cuentas' ? 'cuentas' : 'gastos'; pintarBarra(); }   // el gestor cambió de pantalla por su cuenta
+  else if(m.suite === 'modal'){
+    const app = APPS.find(a=>{ const f = $('frame-'+a); return f.contentWindow === e.source; }); if(!app) return;
+    abiertas[app] = !!m.abierto; pintarBarra();
+    if(app==='gastos' && volverA){ clearTimeout(tVolver); if(!m.abierto) tVolver = setTimeout(()=>{ if(abiertas.gastos) return; const v = volverA; volverA = null; alGestor({suite:'volvio'}); mostrar(v, {ver:false}); }, 160); }
+  }
   else if(m.suite === 'puente' && m.para === 'gastos' && typeof m.reqId === 'string'){ pendientes.set(m.reqId, e.source); enviarAGastos(m, 0); }
   else if(m.suite === 'puente-res'){ const src = pendientes.get(m.reqId); pendientes.delete(m.reqId); if(src) src.postMessage(m, location.origin); }
 });
@@ -489,7 +562,7 @@ function avisarEspacio(){
   let ult = 0; try{ ult = parseInt(localStorage.getItem('suite_aviso_espacio')||'0',10); }catch(e){}
   if(Date.now()-ult < 7*86400000) return;
   try{ localStorage.setItem('suite_aviso_espacio', String(Date.now())); }catch(e){}
-  toast('Tu espacio en este dispositivo va en '+Math.round(pct*100)+'%. Haz un respaldo (⋯ → Exportar) y borra movimientos viejos que ya no necesites.', null, null, 14000);
+  toast('Tu espacio en este dispositivo va en '+Math.round(pct*100)+'%. Haz un respaldo (Ajustes → Exportar) y borra movimientos viejos que ya no necesites.', null, null, 14000);
 }
 window.__avisarEspacio = avisarEspacio;
 setTimeout(avisarEspacio, 4000); setInterval(avisarEspacio, 3600000);

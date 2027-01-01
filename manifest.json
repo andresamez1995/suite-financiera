@@ -2,7 +2,7 @@
   "id": "./",
   "name": "Mi Suite Financiera",
   "short_name": "Mi Suite",
-  "description": "Calculadora salarial, gestor de gastos y cuánto puedes gastar hoy. Funciona sin conexión.",
+  "description": "Cuánto puedes gastar hoy, en qué se va tu plata, lo que debes y tu sueldo neto. Funciona sin conexión.",
   "lang": "es-CO",
   "start_url": "./",
   "scope": "./",
@@ -42,19 +42,24 @@
   ],
   "shortcuts": [
     {
-      "name": "Calculadora salarial",
-      "short_name": "Calculadora",
-      "url": "./?app=calculadora"
-    },
-    {
-      "name": "Gestor de gastos",
-      "short_name": "Gastos",
-      "url": "./?app=gastos"
+      "name": "Registrar un gasto",
+      "short_name": "Registrar",
+      "url": "./?accion=agregar"
     },
     {
       "name": "¿Cuánto puedo gastar hoy?",
       "short_name": "Hoy",
       "url": "./?app=hoy"
+    },
+    {
+      "name": "Gastos del mes",
+      "short_name": "Gastos",
+      "url": "./?app=gastos"
+    },
+    {
+      "name": "Calculadora de sueldo",
+      "short_name": "Sueldo",
+      "url": "./?app=calculadora"
     }
   ]
 }
