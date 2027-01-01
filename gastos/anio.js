@@ -221,7 +221,7 @@
   /* ---------- Estilos (van con el script para no tocar el CSS del gestor) ---------- */
   const st = document.createElement('style');
   st.textContent = `
-  .wr-entrada{display:flex; align-items:center; gap:14px; width:100%; text-align:left; cursor:pointer; color:#fff; border:none; padding:18px 18px;
+  .card.wr-entrada{display:flex; align-items:center; gap:14px; width:100%; text-align:left; cursor:pointer; color:#fff; border:none; padding:18px 18px;
     background:linear-gradient(120deg,#0E2642 0%,#1F6F4E 55%,#9A4A93 100%); position:relative; overflow:hidden; font-family:inherit;}
   .wr-entrada::after{content:''; position:absolute; width:180px; height:180px; border-radius:50%; right:-50px; top:-70px; background:rgba(255,255,255,.10);}
   .wr-e-txt{flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; position:relative; z-index:1;}

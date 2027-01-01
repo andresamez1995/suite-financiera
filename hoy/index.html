@@ -56,6 +56,16 @@ main{flex:1 1 auto; min-height:0; overflow-y:auto; overscroll-behavior:contain; 
 .frase{font-size:14px; line-height:1.55; margin-top:10px; padding-top:12px; border-top:1px solid var(--border);}
 .frase b{font-family:var(--font-display); font-variant-numeric:tabular-nums;}
 .chips{display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;}
+.hero .chips{display:grid; grid-template-columns:1fr 1fr; gap:6px;}
+.hero .chip{display:block; border-radius:12px; padding:7px 10px; line-height:1.35; font-weight:500;}
+.hero .chip .ic{vertical-align:-3px; margin-right:5px;}
+.hero .chip b{font-weight:700; color:var(--text); white-space:nowrap;}
+.hero-mas{margin-top:8px;}
+.hero-mas>summary{cursor:pointer; list-style:none; font-size:13px; font-weight:600; color:var(--accent); display:inline-flex; align-items:center; gap:6px;}
+.hero-mas>summary::-webkit-details-marker{display:none;}
+.hero-mas>summary::after{content:''; width:7px; height:7px; border-right:2px solid currentColor; border-bottom:2px solid currentColor; transform:rotate(45deg) translateY(-2px); transition:transform .2s;}
+.hero-mas[open]>summary::after{transform:rotate(-135deg);}
+.hero-mas .frase{margin-top:6px;}
 .chip{display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:600; background:var(--surface-2); border:1px solid var(--border); border-radius:99px; padding:5px 10px; color:var(--text-dim);}
 .chip b{color:var(--text); font-family:var(--font-display); font-variant-numeric:tabular-nums;}
 .chip svg{width:15px; height:15px;}
@@ -274,12 +284,13 @@ function heroHTML(){
   if(def) frase = `Lo que tienes no alcanza para todo lo que falta pagar hasta el <b>${esc(U.fCorta(R.pago))}</b>: te faltan <b class="num" style="color:var(--danger)">${fmt(R.deficit)}</b>. Mira abajo de dónde sale y qué puedes recortar.`;
   else frase = `Tienes <b>${fmt(R.libreInicioHoy)}</b> para tus gastos del día a día hasta el <b>${esc(U.fCorta(R.fin))}</b>. Repartido en ${R.dias===1 ? '<b>1 día</b> (hoy)' : `<b>${R.dias} días</b> (contando hoy)`} son <b>${fmt0(R.presupuestoHoy)}</b> por día.` +
     (pasado && R.manana!==null ? ` Como hoy te pasaste, mañana serían ≈<b>${fmt0(R.manana)}</b> por día.` : (R.manana!==null && R.gastoHoy>0 ? ` Si no gastas más hoy, mañana tendrías ≈<b>${fmt0(R.manana)}</b> por día.` : ''));
-  if(PR && !def) frase += PR.todo ? ` Gastando como un día normal (≈${fmt0(PR.tipico)}) llegas al pago con ≈<b>${fmt0(PR.sobra)}</b> de sobra.`
+  let mas = '';   // lo de la proyección va plegado: el número y una línea son lo primero
+  if(PR && !def) mas += PR.todo ? ` Gastando como un día normal (≈${fmt0(PR.tipico)}) llegas al pago con ≈<b>${fmt0(PR.sobra)}</b> de sobra.`
     : PR.alcanzaHasta < R.hoy ? ` Gastando como un día normal (≈${fmt0(PR.tipico)}) no te alcanza: te faltarían ≈<b>${fmt0(PR.falta)}</b>.`
     : ` Ojo: gastando como un día normal (≈${fmt0(PR.tipico)}) te alcanza hasta el <b>${esc(U.fCorta(PR.alcanzaHasta))}</b> y te faltarían ≈<b>${fmt0(PR.falta)}</b>.`;
   const SL = R.siLlega;
   if(SL){ const P2 = SL.proyeccion;
-    frase += ` <span style="color:var(--text-2)">Si te llega lo que esperas (≈${fmt0(SL.total)}), tendrías ≈<b>${fmt0(SL.presupuestoHoy)}</b> por día${P2 ? (P2.todo ? ` y llegarías al pago con ≈${fmt0(P2.sobra)} de sobra` : P2.llega ? ` y llegarías al pago con ≈${fmt0(P2.sobra)}, pero del ${esc(U.fCorta(P2.hueco.desde))} al ${esc(U.fCorta(P2.hueco.hasta))} te quedarías corto ≈${fmt0(P2.hueco.peor)} mientras llega` : P2.alcanzaHasta < R.hoy ? `, pero aun así no alcanza: faltarían ≈${fmt0(P2.falta)}` : `; aun así se acaba el ${esc(U.fCorta(P2.alcanzaHasta))} (faltarían ≈${fmt0(P2.falta)})`) : ''}. Ese número no cuenta hasta que la plata llegue.</span>`; }
+    mas += ` <span style="color:var(--text-2)">Si te llega lo que esperas (≈${fmt0(SL.total)}), tendrías ≈<b>${fmt0(SL.presupuestoHoy)}</b> por día${P2 ? (P2.todo ? ` y llegarías al pago con ≈${fmt0(P2.sobra)} de sobra` : P2.llega ? ` y llegarías al pago con ≈${fmt0(P2.sobra)}, pero del ${esc(U.fCorta(P2.hueco.desde))} al ${esc(U.fCorta(P2.hueco.hasta))} te quedarías corto ≈${fmt0(P2.hueco.peor)} mientras llega` : P2.alcanzaHasta < R.hoy ? `, pero aun así no alcanza: faltarían ≈${fmt0(P2.falta)}` : `; aun así se acaba el ${esc(U.fCorta(P2.alcanzaHasta))} (faltarían ≈${fmt0(P2.falta)})`) : ''}. Ese número no cuenta hasta que la plata llegue.</span>`; }
   const sueldo = R.sueldo && R.sueldo.monto>0 ? `≈${fmt0(R.sueldo.monto + R.sueldo.extras.reduce((t,x)=>t+x.monto,0))}` : '';
   return `<div class="card s-hero hero">
     <div class="lbl"><span class="sem ${R.semaforo}" aria-hidden="true"></span><span>${def ? 'Hoy no hay presupuesto libre' : pasado ? 'Hoy te pasaste' : 'Puedes gastar hoy'}</span><span class="sr-only">· ${semTxt}</span></div>
@@ -294,6 +305,7 @@ function heroHTML(){
       ${PR && !PR.todo && !def ? `<span class="chip">${ic('baja',15)} Alcanza hasta: <b>${PR.alcanzaHasta < R.hoy ? 'hoy no' : esc(U.fCorta(PR.alcanzaHasta))}</b></span>` : ''}
     </div>
     <div class="frase">${frase}</div>
+    ${mas ? `<details class="hero-mas"><summary>¿Y si sigo gastando como siempre?</summary><div class="frase">${mas.trim()}</div></details>` : ''}
   </div>`;
 }
 function bienvenidaHTML(){

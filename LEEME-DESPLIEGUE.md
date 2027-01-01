@@ -2,6 +2,15 @@
 
 ## 0. Novedades de esta versión
 
+**v43: más fácil de usar (solo lo visual; los cálculos no cambian).**
+- Registrar: el monto va primero y en grande, con el teclado de números abierto; las categorías son botones con su ícono (las que más usas primero); la fecha se escoge con «Hoy / Ayer / Antier»; la cuenta arranca en la última que usaste; al guardar sale una confirmación con vibración y, si falta el monto, el campo se sacude en vez de una alerta.
+- Gastos: cada día dice «Hoy», «Ayer» o el día de la semana; la búsqueda y los filtros van plegados en «Buscar y filtrar» (con el número de filtros activos).
+- Plata con «$» en toda la suite (antes el gestor decía «COP»). Encabezados de tarjeta alineados, la pestaña activa con pastilla como en la calculadora, el botón + ya no tapa el final de la página y el aviso de respaldo ocupa una línea.
+- Días adelantado: la gráfica se escala a tus datos (la meta queda como etiqueta si está muy arriba).
+- Hoy: los datos del período van en una cuadrícula de 2 y la proyección larga queda plegada en «¿Y si sigo gastando como siempre?».
+
+**v42:** arreglo de la tarjeta de entrada a «Tu año en plata», que salía en blanco (el estilo general de las tarjetas le tapaba el fondo).
+
 **v41: mentalidad, calendario y revisiones.**
 - **Gestor · Días adelantado** (primer bloque del Resumen): cuántos días lleva en tus cuentas la plata que gastas, junto a lo que llevas gastado en el mes. Meta: 30 días (que lo de un mes pague el siguiente). Barras de los últimos 6 meses y cuánta plata quieta suma un día. Archivo nuevo compartido: `suite-mentalidad.js`.
 - **Gestor · Mapa de calor del mes:** cada día según lo que gastaste en el día a día (sin «Debo» ni cuotas), con el día de la semana más caro de los últimos 3 meses. Toca un día para ver en qué se fue.
